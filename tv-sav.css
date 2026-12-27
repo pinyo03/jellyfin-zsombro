@@ -1,0 +1,66 @@
+/* TV-sáv stílusa. Régi motorok miatt nincs benne: clamp, min/max, inset, aspect-ratio, flex-gap, :has */
+.tvsav { display: none; }
+.layout-tv .tvsav {
+  display: block; position: relative; overflow: hidden;
+  height: 57vh; margin: 4vh 3.3vw 2vh; border-radius: 1.4vw;
+  background: rgb(var(--dark-apparent)); color: rgb(var(--white));
+  font-size: 1.25vw; line-height: 1.45;
+}
+.tvsav-kep {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background-size: cover; background-position: center 25%;
+  opacity: 0; transition: opacity 0.6s linear;
+}
+.tvsav-kep.latszik { opacity: 1; }
+/* Előzetes: kitölti a sávot, a felesleget levágja */
+.tvsav-video { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; transition: opacity 0.6s linear; pointer-events: none; }
+.tvsav-video.latszik { opacity: 1; }
+.tvsav-video video { width: 100%; height: 100%; object-fit: cover; }
+.tvsav-video iframe { position: absolute; left: 0; top: 50%; width: 93.4vw; height: 52.6vw; margin-top: -26.3vw; border: 0; }
+.tvsav .tvsav-hang { display: none; }
+.tvsav.elozetes-megy .tvsav-hang { display: inline-block; }
+.elozetes-megy .tvsav-leiras { display: none; }
+.tvsav-arnyek {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background:
+    linear-gradient(90deg, rgba(var(--darkest), 0.94) 0%, rgba(var(--darkest), 0.72) 34%, rgba(var(--darkest), 0) 68%),
+    linear-gradient(0deg, rgba(var(--darkest), 0.75) 0%, rgba(var(--darkest), 0) 38%);
+}
+.tvsav-tartalom { position: absolute; left: 3vw; bottom: 13.5vh; width: 42vw; }
+.tvsav-logo { display: block; max-width: 26vw; max-height: 15vh; margin-bottom: 2vh; object-fit: contain; object-position: left bottom; }
+.tvsav-cim { font-size: 3vw; line-height: 1.12; font-weight: 800; margin-bottom: 1.6vh; }
+.tvsav-adatok { margin-bottom: 1.2vh; font-size: 1.1vw; color: rgb(var(--white-off)); }
+.tvsav-adatok span + span { margin-left: 1vw; padding-left: 1vw; border-left: 1px solid rgba(var(--white), 0.35); }
+.tvsav-leiras {
+  max-height: 4.35em; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+}
+.tvsav-gombok { position: absolute; left: 3vw; bottom: 4vh; }
+.tvsav-lepteto { position: absolute; right: 3vw; bottom: 4vh; }
+.tvsav-gomb {
+  display: inline-block; vertical-align: top; box-sizing: border-box;
+  height: 3.4vw; min-width: 3.4vw; margin: 0 0.7vw 0 0; padding: 0 0.85vw;
+  border: 0.18vw solid transparent; border-radius: 1vw; outline: none;
+  background: rgb(var(--dark-apparent)); color: rgb(var(--white));
+  font: inherit; font-size: 1.25vw; font-weight: 700; line-height: 3vw; white-space: nowrap;
+}
+.tvsav-lepteto .tvsav-gomb { margin: 0 0 0 0.7vw; border-radius: 50%; }
+.tvsav-gomb .material-icons { font-size: 1.6vw; line-height: 3vw; vertical-align: top; }
+.tvsav-szoveg { margin-left: 0.5vw; }
+.tvsav-fo { padding: 0 1.5vw 0 1.1vw; border-radius: 1.7vw; background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
+.tvsav-gomb.be .material-icons { color: rgb(var(--accent)); }
+.tvsav-gomb:focus { border-color: rgb(var(--white)); background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
+.tvsav-gomb.be:focus .material-icons { color: inherit; }
+.tvsav-pontok { position: absolute; right: 3vw; top: 3vh; }
+.tvsav-pont { display: inline-block; width: 0.55vw; height: 0.55vw; margin-left: 0.6vw; border-radius: 50%; background: rgba(var(--white), 0.4); }
+.tvsav-pont.aktiv { background: rgb(var(--accent)); }
+
+/* Az eredeti Media Bar TV-n ne fusson rá, és ne hagyjon üres helyet */
+.layout-tv #slides-container { display: none !important; }
+/* a :not(#x) csak a téma erősebb szabálya miatt kell */
+.layout-tv:not(#x):not(#y) .homeSectionsContainer { margin-top: 1rem !important; }
+/* A hang- és feliratválasztó ne csússzon a poszter alá */
+.layout-tv #itemDetailPage .trackSelections {
+  margin-left: 34vw !important; padding-left: 0 !important;
+  width: auto !important; max-width: 55vw !important;
+}

@@ -1,0 +1,38 @@
+# jellyfin-zsombro
+
+A saját Jellyfinem (12.4) kinézete és egy könnyű TV-s sáv.
+
+| Fájl | Mit csinál |
+|---|---|
+| `zsombro.css` | Színek, belépőoldal, Media Bar javítások. A [Zombie](https://github.com/MakD/zombie-release) témára épül, azt rögzített verzióval tölti be. |
+| `tv-sav.css` | A TV-s sáv stílusa, a `zsombro.css` tölti be. |
+| `tv-sav.js` | A TV-s sáv. Csak TV-nézetben fut, régi böngészőmotoron is (Chrome 79-en tesztelve). |
+
+## Beállítás
+
+**Kinézet → Egyéni CSS-kód** (csak ez az egy sor):
+
+```css
+@import url("https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.0.0/zsombro.css");
+```
+
+**JavaScript Injector** plugin → új script → Script URL:
+
+```
+https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.0.0/tv-sav.js
+```
+
+Az „Allow external script URLs” legyen bekapcsolva.
+
+## Frissítés
+
+1. Módosítás, commit, majd új címke: `git tag v1.0.1 && git push --tags`
+2. A Jellyfinben mindkét címben átírni a verziót.
+
+Már kiadott címkét ne mozgass: a jsDelivr a régi tartalmat tárolja hozzá.
+
+## A sáv beállításai
+
+A `tv-sav.js` elején: filmek száma, váltási idő, csak a még nem nézett címek, előzetesek (be/ki, késleltetés, leghosszabb idő, hangerő).
+
+Az előzetes a filmhez tárolt helyi videóból vagy a YouTube-ról jön, némítva indul. Ha háromszor egymás után nem sikerül elindítani, a sáv állóképre vált.
