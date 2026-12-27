@@ -20,7 +20,10 @@
     var ELOZETES_LEGFELJEBB_MP = 60;  // ennyi után továbblép a következő filmre
     var ELOZETES_HANGGAL = true;      // hanggal induljon (a hangszóró gomb állása felülírja)
     var ELOZETES_HANGERO = 50;        // 0-100
-    var ELOZETES_UZENET = true;       // ha nem indul az előzetes, a sáv sarkában kiírja az okát
+    var ELOZETES_UZENET = false;      // ha nem indul az előzetes, a sáv sarkában kiírja az okát
+
+    var INDITO_FUGGONY = true;        // induláskor eltakarja a félkész képernyőt
+    var INDITO_LEGFELJEBB_MP = 15;    // ennyi után mindenképp elhúzódik
 
     var lista = [], index = 0, el = null, reszek = {}, elsoRajz = true;
     var listaIdeje = 0, listaFelhasznalo = '', toltes = false;
@@ -264,11 +267,21 @@
     }
 
     // ---- Előzetes ----
+    // Amit a tulajdonosa nem enged máshol lejátszani (100/101/150), azt megjegyezzük, és nem próbáljuk újra
+    var tiltott = [];
+    try { tiltott = JSON.parse(window.localStorage.getItem('tvsav-tiltott')) || []; } catch (x) { tiltott = []; }
+
+    function tiltottLett(id) {
+        tiltott.push(id);
+        tiltott = tiltott.slice(-300);
+        try { window.localStorage.setItem('tvsav-tiltott', JSON.stringify(tiltott)); } catch (x) { /* nem baj */ }
+    }
+
     function youtubeAzonositok(f) {
         var t = f.RemoteTrailers || [], ki = [];
         for (var i = 0; i < t.length; i++) {
             var m = /(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/.exec((t[i] && t[i].Url) || '');
-            if (m && ki.indexOf(m[1]) < 0) { ki.push(m[1]); }
+            if (m && ki.indexOf(m[1]) < 0 && tiltott.indexOf(m[1]) < 0) { ki.push(m[1]); }
         }
         return ki;
     }
@@ -394,7 +407,13 @@
                         },
                         onError: function (v) {
                             if (elozetes !== e) { return; }
-                            e.hiba = 'YouTube-hiba ' + v.data;
+                            if (v.data === 100 || v.data === 101 || v.data === 150) {
+                                tiltottLett(id);
+                                e.tiltva = (e.tiltva || 0) + 1;
+                                e.hiba = 'a tulajdonosa nem engedi itt lejátszani (' + v.data + ', ' + e.tiltva + ' db)';
+                            } else {
+                                e.hiba = 'YouTube-hiba ' + v.data;
+                            }
                             e.allj();
                             youtubeElozetes(e); // jöhet a film következő előzetese
                         }
@@ -432,6 +451,8 @@
         console.warn('TV-sáv előzetes: ' + ok);
         if (elozetesHibak >= 5) { ELOZETES = false; }
         if (ELOZETES_UZENET) { reszek.uzenet.textContent = 'Előzetes: ' + ok; }
+        // Ha csak ennél a filmnél nem ment, pár másodperc múlva jöhet a következő
+        if (e.tiltva && lista.length > 1) { utolsoValtas = Date.now() - (VALTAS_MP - 4) * 1000; }
     }
 
     function elozetesLeall() {
@@ -729,4 +750,69 @@
         if (el && el.contains(e.target)) { setTimeout(function () { window.scrollTo(0, 0); }, 0); }
     });
     setInterval(figyel, 1000);
+
+    // ---- Indítófüggöny: a félkész, átrendeződő képernyő helyett a szerver neve látszik ----
+    function tvEszkoz() {
+        if (tvNezet()) { return true; }
+        try {
+            var mentett = window.localStorage.getItem('layout');
+            if (mentett) { return mentett === 'tv'; }
+        } catch (e) { /* marad a böngésző neve */ }
+        return /web0s|webos|netcast|tizen|smart-?tv/i.test(window.navigator.userAgent);
+    }
+
+    function mentettNev() {
+        try { return JSON.parse(window.localStorage.getItem('jellyfin_credentials')).Servers[0].Name || ''; } catch (e) { return ''; }
+    }
+
+    function temaKesz() {
+        var st = window.getComputedStyle(document.documentElement);
+        if (!st.getPropertyValue('--tvsav-kesz') || !st.getPropertyValue('--rounding-circle')) { return false; }
+        var b = document.fonts;
+        return !b || (b.status === 'loaded' && b.check('24px "Material Icons"'));
+    }
+
+    function oldalKesz() {
+        if (!felhasznalo() || !/^#\/home/.test(window.location.hash)) {
+            // Belépés vagy más oldal: elég, ha a Jellyfin már kirajzolta
+            var lapok = document.querySelectorAll('.page:not(.hide)');
+            for (var i = 0; i < lapok.length; i++) {
+                if (lapok[i].getClientRects().length && !/^#?\/?$/.test(window.location.hash)) { return true; }
+            }
+            return false;
+        }
+        var hely = szekciok();
+        if (!hely || !hely.querySelector('.card') || !szerverNev || !konyvtarak) { return false; }
+        if (konyvtarak.length && !document.querySelector('.skinHeader .tvsav-ful')) { return false; }
+        if (listaFelhasznalo !== felhasznalo()) { return false; }
+        return !lista.length || !!(el && el.parentNode && el.querySelector('.tvsav-kep.latszik'));
+    }
+
+    function fuggony() {
+        var f = document.createElement('div'), kezdet = Date.now(), keszOta = 0;
+        f.id = 'tvsav-fuggony';
+        // A stílusa itt van, mert a CSS-fájl előtt kell megjelennie
+        f.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#142038;color:#FF6B66;' +
+            'display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;' +
+            'font:bold 4vw Arial,Helvetica,sans-serif;opacity:1;transition:opacity 0.35s linear';
+        f.textContent = mentettNev();
+        document.body.appendChild(f);
+
+        var ora = setInterval(function () {
+            var most = Date.now();
+            if (tvNezet()) { figyel(); }
+            if (szerverNev && f.textContent !== szerverNev) { f.textContent = szerverNev; }
+            var kesz = false;
+            try { kesz = temaKesz() && oldalKesz(); } catch (e) { /* majd a következő körben */ }
+            if (!kesz) { keszOta = 0; } else if (!keszOta) { keszOta = most; }
+            // Fél másodpercig már semmi ne változzon, a fókusz is a helyére kerüljön
+            if ((keszOta && most - keszOta > 600) || most - kezdet > INDITO_LEGFELJEBB_MP * 1000) {
+                clearInterval(ora);
+                f.style.opacity = '0';
+                setTimeout(function () { if (f.parentNode) { f.parentNode.removeChild(f); } }, 450);
+            }
+        }, 150);
+    }
+
+    if (INDITO_FUGGONY && tvEszkoz()) { fuggony(); }
 })();

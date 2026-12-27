@@ -1,8 +1,9 @@
 /* TV-sáv stílusa. Régi motorok miatt nincs benne: clamp, min/max, inset, aspect-ratio, flex-gap, :has */
+:root { --tvsav-kesz: 1; } /* ebből tudja a szkript, hogy a stílus betöltött */
 .tvsav { display: none; }
 .layout-tv .tvsav {
   display: block; position: relative; overflow: hidden;
-  height: 57vh; margin: 4vh 3.3vw 2vh; border-radius: 1.4vw;
+  height: 65vh; margin: 2vh 3.3vw 2vh; border-radius: 1.4vw;
   background: rgb(var(--dark-apparent)); color: rgb(var(--white));
   font-size: 1.25vw; line-height: 1.45;
 }
@@ -174,7 +175,7 @@
 .layout-tv .headerTabs .emby-tab-button.emby-button.show-focus:focus,
 .layout-tv .headerTabs .emby-tab-button.emby-button.show-focus.emby-tab-button-active.lastFocused {
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-  height: 2.7em !important; margin: 0.3em !important; padding: 0 1.15em !important;
+  height: 2.7em !important; margin: 0.3em 0.15em !important; padding: 0 0.78em !important;
   border-radius: 1.35em !important; line-height: 1 !important; transform: none !important;
   background: transparent !important; box-shadow: none; color: rgb(var(--darkest)) !important;
 }
@@ -185,6 +186,18 @@
   background: #fff !important; box-shadow: inset 0 0 0 0.26vw rgb(var(--accent)) !important;
 }
 .layout-tv .headerTabs .emby-tab-button .emby-button-foreground { margin: 0; padding: 0; line-height: 1.2; color: rgb(var(--darkest)) !important; }
+
+/* A fülek egy sorban vannak a szerver nevével és a jobb oldali gombokkal */
+.layout-tv .withSectionTabs .skinHeader .headerTabs {
+  position: absolute; left: 50%; top: 50%; margin: 0 !important;
+  -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%);
+  width: auto; max-width: 51vw; overflow: hidden; font-size: 1.3vw;
+}
+.layout-tv .withSectionTabs .skinHeader .headerTop { width: 100%; box-sizing: border-box; padding-bottom: 0.8em; }
+/* Az oldal is feljebb kezdődik, mert nincs második fejlécsor */
+.layout-tv .withSectionTabs .pageWithAbsoluteTabs:not(.noSecondaryNavPage),
+.layout-tv .withSectionTabs .libraryPage:not(.noSecondaryNavPage) { padding-top: 7.4vw !important; }
+.layout-tv .withSectionTabs .skinHeader .pageTitle { max-width: 14vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Szöveges gombok (Lejátszás, Továbbiak, menük, beállítások) */
 .layout-tv .emby-button.show-focus:not(.emby-tab-button):not(.listItem):not(.button-link):not(.tvsav-ful) {
@@ -205,10 +218,63 @@
   border-radius: 0.7em !important; box-shadow: inset 0 0 0 0.26vw rgb(var(--accent)) !important; outline: none;
 }
 
-/* Ikongombok (keresés, profil, rendezés, lejátszó) */
+/* Ikongombok (keresés, profil, rendezés, lejátszó): kör. A 999px sosem nyúlik ellipszissé, az 50% igen */
 .layout-tv .paper-icon-button-light.show-focus:focus {
   background: #fff !important; color: rgb(var(--darkest)) !important; transform: none !important;
-  border-radius: 50% !important; box-shadow: inset 0 0 0 0.26vw rgb(var(--accent)) !important;
+  border-radius: 999px !important; box-shadow: inset 0 0 0 0.26vw rgb(var(--accent)) !important;
+}
+/* Feliratos ikongomb (pl. Hozzáadás a kedvencekhez a lejátszóban): lekerekített téglalap */
+.layout-tv .btnUserRating.paper-icon-button-light,
+.layout-tv .btnPlaystate.paper-icon-button-light,
+.layout-tv .btnMoreCommands.paper-icon-button-light,
+.layout-tv .btnReplay.paper-icon-button-light,
+.layout-tv .btnPlay.paper-icon-button-light,
+.layout-tv .btnPlayTrailer.paper-icon-button-light,
+.layout-tv .btntheaters.paper-icon-button-light {
+  width: auto; padding-left: 0.9vw !important; padding-right: 0.9vw !important; white-space: nowrap;
+}
+.layout-tv .btnUserRating.paper-icon-button-light.show-focus:focus,
+.layout-tv .btnPlaystate.paper-icon-button-light.show-focus:focus,
+.layout-tv .btnMoreCommands.paper-icon-button-light.show-focus:focus,
+.layout-tv .btnReplay.paper-icon-button-light.show-focus:focus,
+.layout-tv .btnPlay.paper-icon-button-light.show-focus:focus,
+.layout-tv .btnPlayTrailer.paper-icon-button-light.show-focus:focus,
+.layout-tv .btntheaters.paper-icon-button-light.show-focus:focus { border-radius: 0.9vw !important; }
+.layout-tv .btnUserRating.paper-icon-button-light::after,
+.layout-tv .btnPlaystate.paper-icon-button-light::after,
+.layout-tv .btnMoreCommands.paper-icon-button-light::after,
+.layout-tv .btnReplay.paper-icon-button-light::after,
+.layout-tv .btnPlay.paper-icon-button-light::after,
+.layout-tv .btnPlayTrailer.paper-icon-button-light::after,
+.layout-tv .btntheaters.paper-icon-button-light::after { margin-left: 0.4em; font-size: 0.75em; }
+
+/* Lejátszás közben finomabb, vékonyabb keret */
+.layout-tv .videoOsdBottom .paper-icon-button-light.show-focus:focus:focus:focus,
+.layout-tv .videoOsdBottom .emby-button.show-focus:focus:focus:focus,
+.layout-tv .osdHeader .paper-icon-button-light.show-focus:focus:focus:focus,
+.layout-tv .osdHeader .emby-button.show-focus:focus:focus:focus,
+.layout-tv .upNextContainer .paper-icon-button-light.show-focus:focus:focus:focus,
+.layout-tv .upNextContainer .emby-button.show-focus:focus:focus:focus,
+.layout-tv .skip-button-container .paper-icon-button-light.show-focus:focus:focus:focus,
+.layout-tv .skip-button-container .emby-button.show-focus:focus:focus:focus {
+  box-shadow: inset 0 0 0 0.15vw rgb(var(--accent)) !important;
+}
+
+/* Lejátszósáv: vékonyabb csík, hozzá illő kisebb fogantyú */
+.layout-tv .videoOsdBottom .mdl-slider-background-flex {
+  height: 0.3em !important;
+  margin-top: -0.15em !important;
+}
+
+.layout-tv .videoOsdBottom .mdl-slider::-webkit-slider-thumb {
+  width: 0.7em !important;
+  height: 0.7em !important;
+}
+
+.layout-tv .videoOsdBottom .mdl-slider.show-focus:focus::-webkit-slider-thumb {
+  border-radius: 50% !important;
+  -webkit-transform: scale(1.3) !important;
+  transform: scale(1.3) !important;
 }
 
 /* Listasorok: a menük és beállítások fehérre váltanak, a képes epizódlista keretet kap */
