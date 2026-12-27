@@ -101,3 +101,20 @@
 .layout-tv .headerTabs .emby-tab-button .emby-button-foreground { margin: 0; padding: 0; line-height: 1.2; }
 /* A kijelölt első szereplő széle se vágódjon le */
 .layout-tv #castContent, .layout-tv #guestCastContent { padding-left: 0.8vw !important; }
+
+/* Megnézett-pipa és epizódszámláló: teljes kör a kártyán belül, mint telefonon */
+.layout-tv .cardIndicators { top: 0.75vw !important; right: 0.75vw !important; }
+.layout-tv .cardIndicators .playedIndicator,
+.layout-tv .cardIndicators .countIndicator {
+  position: static; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  width: 2.7vw; height: 2.7vw; min-width: 0; margin: 0 0 0 0.3vw; padding: 0;
+  border: 0.16vw solid rgb(var(--accent)) !important; border-radius: 50% !important;
+  background: rgba(var(--accent), 0.85) !important; color: rgb(var(--on-accent)) !important;
+  box-shadow: 0 0.1vw 0.5vw rgba(var(--darkest), 0.6);
+  font-size: 1.15vw; line-height: 1;
+}
+.layout-tv .cardIndicators .playedIndicator .indicatorIcon {
+  width: auto; height: auto; margin: 0; font-size: 1.8vw !important; line-height: 1; color: inherit !important;
+}
+.layout-tv .listItemIndicators .playedIndicator, .layout-tv .listItemIndicators .countIndicator { border-radius: 50% !important; }
