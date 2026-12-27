@@ -1,5 +1,6 @@
 /*
- * Jellyfin TV-sáv - könnyű kiemelt sáv régi TV-böngészőkhöz (webOS, Tizen).
+ * Jellyfin TV-sáv - könnyű kiemelt sáv régi TV-böngészőkhöz (webOS, Tizen),
+ * plusz: filmháttér a részletes oldalon, szervernév és könyvtárak a fejlécben.
  * Csak TV-nézetben fut. Szándékosan ES5: régi motoron is el kell indulnia.
  */
 (function () {
@@ -394,9 +395,96 @@
         return false;
     }
 
+    // ---- Háttér a film oldalán ----
+    var hatter = null, hatterId = '';
+
+    function hatterFigyel() {
+        var talalat = /^#\/details\?(?:.*&)?id=([0-9a-f-]+)/i.exec(window.location.hash);
+        var id = talalat && felhasznalo() ? talalat[1] : '';
+        if (id === hatterId) { return; }
+        hatterId = id;
+        if (hatter) { hatter.classList.remove('latszik'); }
+        if (!id) { return; }
+        api().getItem(felhasznalo(), id).then(function (f) {
+            var url = hatterCim(f);
+            if (!url || hatterId !== id) { return; }
+            var kep = new Image();
+            kep.onload = function () {
+                if (hatterId !== id) { return; }
+                if (!hatter) {
+                    hatter = uj('div', 'tvsav-hatter');
+                    uj('div', '', hatter);
+                    var elott = document.querySelector('.backgroundContainer');
+                    elott.parentNode.insertBefore(hatter, elott.nextSibling);
+                }
+                hatter.firstChild.style.backgroundImage = 'url("' + url + '")';
+                hatter.classList.add('latszik');
+            };
+            kep.src = url;
+        }, function () { /* háttér nélkül is használható az oldal */ });
+    }
+
+    function hatterCim(f) {
+        if (f.BackdropImageTags && f.BackdropImageTags.length) {
+            return kepCim(f.Id, 'Backdrop/0', f.BackdropImageTags[0], 1280);
+        }
+        if (f.ParentBackdropItemId && f.ParentBackdropImageTags && f.ParentBackdropImageTags.length) {
+            return kepCim(f.ParentBackdropItemId, 'Backdrop/0', f.ParentBackdropImageTags[0], 1280);
+        }
+        // Nincs háttérképe: a poszter pici változata felnagyítva, magától elmosódik
+        if (f.ImageTags && f.ImageTags.Primary && f.Type !== 'Person') { return kepCim(f.Id, 'Primary', f.ImageTags.Primary, 24); }
+        return '';
+    }
+
+    // ---- Fejléc: szervernév és könyvtárak ----
+    var szerverNev = '', nevKeres = false, konyvtarak = null, konyvtarFelhasznalo = '';
+
+    function nevFigyel() {
+        if (!szerverNev) {
+            if (!nevKeres && api()) {
+                nevKeres = true;
+                api().getPublicSystemInfo().then(function (i) { szerverNev = i.ServerName || 'Jellyfin'; nevFigyel(); },
+                    function () { nevKeres = false; });
+            }
+            return;
+        }
+        var c = document.querySelector('.skinHeader .pageTitleWithDefaultLogo');
+        if (c && c.textContent !== szerverNev) { c.textContent = szerverNev; }
+    }
+
+    function fulekFigyel() {
+        var uid = felhasznalo();
+        if (!uid || !/^#\/home/.test(window.location.hash)) { return; }
+        if (konyvtarFelhasznalo !== uid) {
+            konyvtarFelhasznalo = uid;
+            konyvtarak = null;
+            api().getUserViews({}, uid).then(function (v) { konyvtarak = v.Items || []; fulekFigyel(); },
+                function () { konyvtarFelhasznalo = ''; });
+            return;
+        }
+        var sin = document.querySelector('.skinHeader .headerTabs .emby-tabs-slider');
+        if (!konyvtarak || !sin || sin.querySelector('.tvsav-ful')) { return; }
+        konyvtarak.forEach(function (k) {
+            var b = uj('button', 'emby-tab-button emby-button show-focus tvsav-ful', sin);
+            b.type = 'button';
+            uj('div', 'emby-button-foreground', b).textContent = k.Name;
+            b.addEventListener('click', function (e) {
+                e.stopPropagation(); // ne a Jellyfin fülváltója kezelje
+                if (window.Emby && window.Emby.Page && window.Emby.Page.showItem) {
+                    window.Emby.Page.showItem(k);
+                } else {
+                    window.location.hash = '#/list?parentId=' + k.Id + '&serverId=' + k.ServerId;
+                }
+            });
+        });
+    }
+
     // ---- Életciklus: másodpercenként egy olcsó ellenőrzés ----
     function figyel() {
         if (!tvNezet() || document.hidden) { elozetesLeall(); return; }
+        hatterFigyel();
+        nevFigyel();
+        fulekFigyel();
         var hely = szekciok(), uid = hely ? felhasznalo() : '';
         if (!hely || !uid) { elozetesLeall(); return; }
 
@@ -441,6 +529,7 @@
         if (hol > -1 && gombok[hol + irany]) { gombok[hol + irany].focus(); }
     }, true);
     document.addEventListener('viewbeforehide', elozetesLeall);
+    window.addEventListener('hashchange', function () { if (tvNezet()) { hatterFigyel(); } });
     document.addEventListener('visibilitychange', function () { if (document.hidden) { elozetesLeall(); } });
     document.addEventListener('viewshow', function () { setTimeout(figyel, 50); });
     // Ha a sávra lépsz vissza, az oldal teteje látszódjon

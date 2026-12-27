@@ -64,3 +64,40 @@
   margin-left: 34vw !important; padding-left: 0 !important;
   width: auto !important; max-width: 55vw !important;
 }
+
+/* Szereplők: a téma fél képernyős, levágott kártyákat rajzol TV-n */
+.layout-tv #itemDetailPage #castContent .card.overflowPortraitCard,
+.layout-tv #itemDetailPage #guestCastContent .card.overflowPortraitCard {
+  width: 13vw !important; height: auto !important;
+}
+.layout-tv #itemDetailPage #castContent .cardBox,
+.layout-tv #itemDetailPage #guestCastContent .cardBox { margin-right: 1.6vw !important; }
+.layout-tv #itemDetailPage #castContent .cardText,
+.layout-tv #itemDetailPage #guestCastContent .cardText { font-size: 1.05vw; }
+
+/* Film oldala: éles háttérkép, balról és alulról sötétítve */
+.tvsav-hatter { display: none; }
+.layout-tv .tvsav-hatter {
+  display: block; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1;
+  opacity: 0; transition: opacity 0.6s linear; pointer-events: none;
+}
+.layout-tv .tvsav-hatter.latszik { opacity: 1; }
+.tvsav-hatter > div { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-size: cover; background-position: center 25%; }
+.tvsav-hatter::after {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background:
+    linear-gradient(0deg, rgba(var(--darkest), 0.92) 0%, rgba(var(--darkest), 0.35) 60%, rgba(var(--darkest), 0.2) 100%),
+    linear-gradient(90deg, rgba(var(--darkest), 0.75) 0%, rgba(var(--darkest), 0.55) 55%, rgba(var(--darkest), 0.25) 100%);
+}
+
+/* Fejléc: a szerver neve a Jellyfin-felirat helyén */
+.layout-tv .skinHeader .pageTitleWithDefaultLogo:not(:empty) {
+  background-image: none !important; width: auto !important; max-width: 24vw;
+  font-size: 1.7vw; font-weight: 800; line-height: 1.4; letter-spacing: 0.04em;
+  color: rgb(var(--white)); white-space: nowrap; overflow: visible;
+}
+/* Fülek: a felirat a gomb közepén legyen */
+.layout-tv .headerTabs .emby-tab-button { align-items: center; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important; }
+.layout-tv .headerTabs .emby-tab-button .emby-button-foreground { margin: 0; padding: 0; line-height: 1.2; }
+/* A kijelölt első szereplő széle se vágódjon le */
+.layout-tv #castContent, .layout-tv #guestCastContent { padding-left: 0.8vw !important; }
