@@ -6,27 +6,27 @@ A saját Jellyfinem (12.4) kinézete és egy könnyű TV-s sáv.
 |---|---|
 | `zsombro.css` | Színek, belépőoldal, Media Bar javítások. A [Zombie](https://github.com/MakD/zombie-release) témára épül, azt rögzített verzióval tölti be. |
 | `tv-sav.css` | A TV-s sáv stílusa, a `zsombro.css` tölti be. |
-| `tv-sav.js` | A TV-s sáv előzetesekkel, a film hátterével, a szerver nevével és a könyvtárakkal a fejlécben. Csak TV-nézetben fut, régi böngészőmotoron is (Chrome 79-en tesztelve). |
+| `tv-sav.js` | A TV-s sáv előzetesekkel, a film hátterével, a szerver nevével és a könyvtárakkal a fejlécben, valamint a távirányítós léptetés javításaival. Csak TV-nézetben fut, régi böngészőmotoron is (Chrome 79-en tesztelve). |
 
 ## Beállítás
 
 **Kinézet → Egyéni CSS-kód** (csak ez az egy sor):
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.1.1/zsombro.css");
+@import url("https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.3.0/zsombro.css");
 ```
 
 **JavaScript Injector** plugin → új script → Script URL:
 
 ```
-https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.1.1/tv-sav.js
+https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.3.0/tv-sav.js
 ```
 
 Az „Allow external script URLs” legyen bekapcsolva.
 
 ## Frissítés
 
-1. Módosítás, commit, majd új címke: `git tag v1.1.2 && git push --tags`
+1. Módosítás, commit, majd új címke: `git tag v1.3.1 && git push --tags`
 2. A Jellyfinben mindkét címben átírni a verziót.
 
 Már kiadott címkét ne mozgass: a jsDelivr a régi tartalmat tárolja hozzá.
@@ -35,4 +35,4 @@ Már kiadott címkét ne mozgass: a jsDelivr a régi tartalmat tárolja hozzá.
 
 A `tv-sav.js` elején: filmek száma, váltási idő, csak a még nem nézett címek, előzetesek (be/ki, késleltetés, leghosszabb idő, hangerő).
 
-Az előzetes a filmhez tárolt helyi videóból vagy a YouTube-ról jön, némítva indul. Ha háromszor egymás után nem sikerül elindítani, a sáv állóképre vált.
+Az előzetes a filmhez tárolt helyi videóból vagy a YouTube-ról jön, hanggal indul (ha a TV ezt nem engedi, némítva, és az első gombnyomásra szólal meg). Ha nem sikerül elindítani, a sáv jobb felső sarka kiírja az okát; ez az `ELOZETES_UZENET` sorral kapcsolható ki.

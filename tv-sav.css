@@ -49,7 +49,8 @@
 .tvsav-szoveg { margin-left: 0.5vw; }
 .tvsav-fo { padding: 0 1.5vw 0 1.1vw; border-radius: 1.7vw; background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
 .tvsav-gomb.be .material-icons { color: rgb(var(--accent)); }
-.tvsav-gomb:focus { border-color: rgb(var(--white)); background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
+.tvsav .tvsav-gomb:focus { border-color: rgb(var(--accent)); background: #fff; color: rgb(var(--on-accent)); }
+.tvsav-uzenet { position: absolute; right: 3vw; top: 5.6vh; font-size: 0.85vw; color: rgba(var(--white), 0.75); }
 .tvsav-gomb.be:focus .material-icons { color: inherit; }
 .tvsav-pontok { position: absolute; right: 3vw; top: 3vh; }
 .tvsav-pont { display: inline-block; width: 0.55vw; height: 0.55vw; margin-left: 0.6vw; border-radius: 50%; background: rgba(var(--white), 0.4); }
@@ -90,15 +91,15 @@
     linear-gradient(90deg, rgba(var(--darkest), 0.75) 0%, rgba(var(--darkest), 0.55) 55%, rgba(var(--darkest), 0.25) 100%);
 }
 
-/* Fejléc: a szerver neve a Jellyfin-felirat helyén */
+/* Fejléc: Jellyfin-ikon és a szerver neve */
 .layout-tv .skinHeader .pageTitleWithDefaultLogo:not(:empty) {
-  background-image: none !important; width: auto !important; max-width: 24vw;
-  font-size: 1.7vw; font-weight: 800; line-height: 1.4; letter-spacing: 0.04em;
+  /* a Jellyfin hivatalos ikonja, ugyanaz, mint gépen */
+  background: url("https://cdn.jsdelivr.net/npm/@jellyfin/ux-web@1.0.0/icon-transparent.png") left center / 2.5vw 2.5vw no-repeat !important;
+  width: auto !important; max-width: 24vw; box-sizing: border-box;
+  height: 2.6vw !important; padding-left: 3.2vw !important;
+  font-size: 1.7vw; font-weight: 800; line-height: 2.6vw; letter-spacing: 0.04em;
   color: rgb(var(--white)); white-space: nowrap; overflow: visible;
 }
-/* Fülek: a felirat a gomb közepén legyen */
-.layout-tv .headerTabs .emby-tab-button { align-items: center; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important; }
-.layout-tv .headerTabs .emby-tab-button .emby-button-foreground { margin: 0; padding: 0; line-height: 1.2; }
 /* A kijelölt első szereplő széle se vágódjon le */
 .layout-tv #castContent, .layout-tv #guestCastContent { padding-left: 0.8vw !important; }
 
@@ -118,3 +119,103 @@
   width: auto; height: auto; margin: 0; font-size: 1.8vw !important; line-height: 1; color: inherit !important;
 }
 .layout-tv .listItemIndicators .playedIndicator, .layout-tv .listItemIndicators .countIndicator { border-radius: 50% !important; }
+
+/* Sorozatnál is a poszter alatt kezdődjön a leírás (a pontos értéket a tv-sav.js állítja) */
+.layout-tv #itemDetailPage .trackSelections.hide ~ .detailSectionContent { margin-top: 14.2vw; }
+
+/* Rendező, stúdiók, műfajok: egész sor kijelölése, belépés OK-val */
+.layout-tv .itemDetailsGroup .detailsGroupItem {
+  box-sizing: border-box; padding: 0.45vw 0.9vw !important; margin-left: -0.9vw !important;
+  border: 0.14vw solid transparent; border-radius: 0.8vw; outline: none;
+}
+.layout-tv .itemDetailsGroup .detailsGroupItem.focusable:focus { background: rgba(var(--accent), 0.2); border-color: rgb(var(--accent)); }
+.layout-tv #itemDetailPage .itemDetailsGroup .detailsGroupItem a,
+.layout-tv #itemDetailPage .itemDetailsGroup .detailsGroupItem a:focus { margin: 0 !important; padding: 0 !important; transform: none !important; }
+.layout-tv #itemDetailPage .itemDetailsGroup .detailsGroupItem a:focus {
+  background: rgb(var(--accent)) !important; color: rgb(var(--on-accent)) !important;
+  border-radius: 0.2vw !important; box-shadow: 0 0 0 0.3vw rgb(var(--accent)) !important; outline: none;
+}
+
+/* Az oldalsó ábécé TV-n csak útban volt */
+.layout-tv .alphaPicker-fixed { display: none !important; }
+
+/* ---------------------------------------------------------------
+   Kijelölés: mindenhol ugyanaz a jelzés.
+   fehér háttér + vékony korall keret = itt áll a kurzor
+   teli korall = ez az oldal van megnyitva
+   A méret sosem változik, és nincs átmenet, így semmi nem villan.
+   --------------------------------------------------------------- */
+.layout-tv .emby-button, .layout-tv .emby-tab-button, .layout-tv .paper-icon-button-light,
+.layout-tv .tvsav-gomb, .layout-tv .listItem { transition: none !important; }
+
+/* Kártyák: a képre illesztett, körben egyforma keret (a témáé 30 képpontos és egyenetlen volt) */
+.layout-tv .card .cardBox.visualCardBox,
+.layout-tv .card .cardBox:not(.visualCardBox) .cardScalable,
+.layout-tv .card.show-focus:not(.show-animation) .cardBox.visualCardBox,
+.layout-tv .card.show-focus:not(.show-animation) .cardBox:not(.visualCardBox) .cardScalable {
+  border: 0 !important; border-radius: 48px !important;
+}
+.layout-tv .card:focus .cardBox.visualCardBox,
+.layout-tv .card:focus .cardBox:not(.visualCardBox) .cardScalable {
+  border: 0 !important; border-radius: 48px !important; background-color: transparent;
+  box-shadow: none !important;
+}
+.layout-tv .card.show-animation:focus > .cardBox { transform: none !important; }
+.layout-tv .card:focus .cardBox.visualCardBox::after,
+.layout-tv .card:focus .cardBox:not(.visualCardBox) .cardScalable::after {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2;
+  box-sizing: border-box; border: 0.3vw solid rgb(var(--accent)); border-radius: 48px; pointer-events: none;
+}
+.layout-tv .card .cardBox.visualCardBox { position: relative; }
+.layout-tv .card:focus .cardText { color: #fff; font-weight: 700; }
+
+/* Fülek a fejlécben */
+.layout-tv .headerTabs .emby-tab-button.emby-button.show-focus,
+.layout-tv .headerTabs .emby-tab-button.emby-button.show-focus:focus,
+.layout-tv .headerTabs .emby-tab-button.emby-button.show-focus.emby-tab-button-active.lastFocused {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  height: 2.7em !important; margin: 0.3em !important; padding: 0 1.15em !important;
+  border-radius: 1.35em !important; line-height: 1 !important; transform: none !important;
+  background: transparent !important; box-shadow: none; color: rgb(var(--darkest)) !important;
+}
+.layout-tv .headerTabs .emby-tab-button.emby-button.show-focus.emby-tab-button-active,
+.layout-tv .headerTabs .emby-tab-button.emby-button.show-focus.emby-tab-button-active.lastFocused { background: rgb(var(--accent)) !important; }
+.layout-tv .headerTabs .emby-tab-button.emby-button.show-focus:focus,
+.layout-tv .headerTabs .emby-tab-button.emby-button.show-focus.emby-tab-button-active.lastFocused:focus {
+  background: #fff !important; box-shadow: inset 0 0 0 0.26vw rgb(var(--accent)) !important;
+}
+.layout-tv .headerTabs .emby-tab-button .emby-button-foreground { margin: 0; padding: 0; line-height: 1.2; color: rgb(var(--darkest)) !important; }
+
+/* Szöveges gombok (Lejátszás, Továbbiak, menük, beállítások) */
+.layout-tv .emby-button.show-focus:not(.emby-tab-button):not(.listItem):not(.button-link):not(.tvsav-ful) {
+  padding: 0.45em 0.8em !important; border-radius: 0.7em !important;
+}
+.layout-tv .emby-button.show-focus:not(.emby-tab-button):not(.listItem):not(.button-link):focus {
+  background: #fff !important; color: rgb(var(--darkest)) !important; transform: none !important;
+  box-shadow: inset 0 0 0 0.26vw rgb(var(--accent)) !important;
+}
+.layout-tv .emby-button.show-focus:not(.emby-tab-button):focus .material-icons { color: inherit !important; }
+
+.layout-tv #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
+.layout-tv #itemDetailPage .mainDetailButtons .detailButton { margin: 0 !important; }
+
+/* Hang-, felirat- és más legördülők */
+.layout-tv select:focus {
+  background-color: #fff !important; color: rgb(var(--darkest)) !important;
+  border-radius: 0.7em !important; box-shadow: inset 0 0 0 0.26vw rgb(var(--accent)) !important; outline: none;
+}
+
+/* Ikongombok (keresés, profil, rendezés, lejátszó) */
+.layout-tv .paper-icon-button-light.show-focus:focus {
+  background: #fff !important; color: rgb(var(--darkest)) !important; transform: none !important;
+  border-radius: 50% !important; box-shadow: inset 0 0 0 0.26vw rgb(var(--accent)) !important;
+}
+
+/* Listasorok: a menük és beállítások fehérre váltanak, a képes epizódlista keretet kap */
+.layout-tv .listItem:focus { box-shadow: inset 0 0 0 0.26vw rgb(var(--accent)) !important; transform: none !important; }
+.layout-tv .actionSheetMenuItem:focus, .layout-tv .actionSheetMenuItem.emby-button.show-focus:focus {
+  background: #fff !important; color: rgb(var(--darkest)) !important; padding: 0 1em !important; border-radius: 0.7em !important;
+}
+.layout-tv .actionSheetMenuItem { padding: 0 1em !important; border-radius: 0.7em !important; }
+.layout-tv .actionSheetMenuItem:focus * { color: inherit !important; }
+.layout-tv .actionSheet { background-color: rgb(var(--darkest)) !important; }
