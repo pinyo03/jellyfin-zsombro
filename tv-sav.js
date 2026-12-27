@@ -233,7 +233,7 @@
         toltes = true;
         var q = {
             IncludeItemTypes: 'Movie,Series', Recursive: true, ImageTypes: 'Backdrop', HasOverview: true,
-            SortBy: 'Random', Limit: FILMEK_SZAMA, Fields: 'Overview,Genres,RemoteTrailers,LocalTrailerCount',
+            SortBy: 'Random', Limit: FILMEK_SZAMA * 5, Fields: 'Overview,Genres,RemoteTrailers,LocalTrailerCount',
             EnableImageTypes: 'Backdrop,Logo', ImageTypeLimit: 1
         };
         if (CSAK_MEG_NEM_NEZETT) { q.Filters = 'IsUnplayed'; }
@@ -241,9 +241,14 @@
             toltes = false;
             listaIdeje = Date.now();
             listaFelhasznalo = uid;
-            lista = ((r && r.Items) || []).filter(function (f) {
+            var jo = ((r && r.Items) || []).filter(function (f) {
                 return f.BackdropImageTags && f.BackdropImageTags.length;
             });
+            // Előre azok, amelyeknek van előzetese; a többi csak akkor kell, ha kevés az ilyen
+            if (ELOZETES) {
+                jo = jo.filter(vanElozetes).concat(jo.filter(function (f) { return !vanElozetes(f); }));
+            }
+            lista = jo.slice(0, FILMEK_SZAMA);
             index = 0;
             if (!el) { epit(); }
             reszek.pontok.textContent = '';
@@ -308,6 +313,18 @@
         v.src = api().getUrl('Videos/' + t.Id + '/stream', { static: true, ApiKey: api().accessToken() });
         reszek.video.appendChild(v);
         indit();
+    }
+
+    // A Jellyfin oldala tiltja, hogy a böngésző elárulja, honnan jön a kérés, a YouTube viszont
+    // enélkül nem játszik le (153-as hiba). Csak a szerver címét adjuk át, az oldalt nem.
+    function hivatkozoEngedes() {
+        var regi = document.querySelectorAll('meta[name="referrer"]');
+        if (regi.length === 1 && regi[0].content === 'origin') { return; }
+        for (var i = 0; i < regi.length; i++) { regi[i].parentNode.removeChild(regi[i]); }
+        var m = document.createElement('meta');
+        m.name = 'referrer';
+        m.content = 'origin';
+        document.head.appendChild(m);
     }
 
     // A YouTube hivatalos lejátszója, ugyanaz, amit a Jellyfin az Előzetes gombhoz használ
@@ -649,6 +666,7 @@
     function figyel() {
         if (!tvNezet() || document.hidden) { elozetesLeall(); return; }
         hatterFigyel();
+        hivatkozoEngedes();
         nevFigyel();
         fulekFigyel();
         adatlapFigyel();
