@@ -60,6 +60,14 @@
 }
 .page:not(#loginPage):not(#selectServerPage):not(.type-interior) .card .cardImageIcon::before { content: none; }
 
+/* Tekerés előnézete: az időpont doboz nélkül, árnyékkal, hogy világos képen is olvasható legyen */
+.chapterThumbTextContainer { background: none !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.layout-tv .chapterThumbTextContainer { padding-left: 20px; }
+.chapterThumbText, .chapterThumbText-dim {
+  color: rgb(var(--accent)) !important; opacity: 1;
+  text-shadow: 0 0 0.15em rgba(0, 0, 0, 0.95), 0 0.05em 0.35em rgba(0, 0, 0, 0.9), 0 0 0.9em rgba(0, 0, 0, 0.7);
+}
+
 /* Media Bar telefonon: a bővítmény elrejti az előzetest és a hang gombját, itt visszakapcsoljuk.
    A videó felül fut, és lefelé belesimul az elsötétített háttérképbe. */
 #slides-container:focus { outline: none; }

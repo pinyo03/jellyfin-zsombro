@@ -14,20 +14,20 @@ A saját Jellyfinem (12.4) kinézete és egy könnyű TV-s sáv.
 **Kinézet → Egyéni CSS-kód** (csak ez az egy sor):
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.6.1/zsombro.css");
+@import url("https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.6.2/zsombro.css");
 ```
 
 **JavaScript Injector** plugin → új script → Script URL:
 
 ```
-https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.6.1/tv-sav.js
+https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.6.2/tv-sav.js
 ```
 
 Az „Allow external script URLs” legyen bekapcsolva.
 
 ## Frissítés
 
-1. Módosítás, commit, majd új címke: `git tag v1.6.2 && git push --tags`
+1. Módosítás, commit, majd új címke: `git tag v1.6.3 && git push --tags`
 2. A Jellyfinben mindkét címben átírni a verziót.
 
 Már kiadott címkét ne mozgass: a jsDelivr a régi tartalmat tárolja hozzá.
