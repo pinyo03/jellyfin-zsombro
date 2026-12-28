@@ -91,7 +91,12 @@
     function evtizedNev(e) {
         return (e < 2000 ? String(e).slice(2) : e) + ([20, 30, 60, 80].indexOf(e % 100) < 0 ? '-es' : '-as') + ' évek';
     }
-    function evtized(c) { return c.ProductionYear ? Math.floor(c.ProductionYear / 10) * 10 : 0; }
+    // A jövőbeli évszám hibás adat (például a Blade Runner 2099 címéből), azt nem számoljuk
+    function evtized(c) {
+        var ev = c.ProductionYear;
+        if (ev > new Date().getFullYear() + 2) { ev = c.PremiereDate ? parseInt(c.PremiereDate, 10) : 0; }
+        return ev && ev <= new Date().getFullYear() + 2 ? Math.floor(ev / 10) * 10 : 0;
+    }
     function kep(id, tipus, tag, szel) {
         return api().getUrl('Items/' + id + '/Images/' + tipus, { fillWidth: szel, quality: 90, tag: tag });
     }
@@ -156,7 +161,7 @@
     function studioKartya(s) {
         var kepek = s.kepek || {}, url = kepek.Thumb ? kep(s.Id, 'Thumb', kepek.Thumb, 400) : (kepek.Primary ? kep(s.Id, 'Primary', kepek.Primary, 400) : '');
         return kartya({
-            osztaly: 'zsf-studio', id: s.Id, tipus: 'Studio', nev: s.Name,
+            osztaly: 'zsf-studio' + (url ? '' : ' zsf-nincskep'), id: s.Id, tipus: 'Studio', nev: s.Name,
             belso: url ? lusta('zsf-kep', url) : '<div class="zsf-szoveg"><div class="zsf-nev">' + esc(s.Name) + '</div></div>',
             alatta: '<div class="cardText cardTextCentered cardText-first">' + (url ? esc(s.Name) : s.cimek.length + ' cím') + '</div>'
         });
@@ -391,7 +396,7 @@
         var sec = document.createElement('div');
         sec.className = 'verticalSection hide zsf-sor zsf-' + s.kulcs;
         var cim = '<h2 class="sectionTitle sectionTitle-cards">' + esc(s.cim) + '</h2>';
-        sec.innerHTML = '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left">' +
+        sec.innerHTML = '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left' + (s.link && !tv() ? ' zsf-linkes' : '') + '">' +
             (s.link && !tv() ? '<a is="emby-linkbutton" href="' + esc(s.link) + '" class="more button-flat button-flat-mini sectionTitleTextButton">' + cim +
                 '<span class="material-icons chevron_right" aria-hidden="true"></span></a>' : cim) + '</div>' +
             GORGETO;

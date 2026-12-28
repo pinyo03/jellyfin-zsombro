@@ -10,6 +10,7 @@
     window.__tvSav = true;
 
     // ---- Beállítások ----
+    var KINEZET = 'classic';          // 'classic': teljes képernyős kép | 'kartya': lekerekített sáv
     var FILMEK_SZAMA = 8;             // ennyi cím forog, mindegyiknek külön pontja van
     var VALTAS_MP = 12;               // ennyi másodpercenként vált
     var SZUNET_GOMBNYOMAS_UTAN_MP = 25; // gombnyomás után ennyi ideig nem vált magától
@@ -75,7 +76,8 @@
     }
 
     function epit() {
-        el = uj('div', 'tvsav');
+        var classic = KINEZET === 'classic';
+        el = uj('div', 'tvsav' + (classic ? ' tvsav-classic' : ''));
         reszek.retegek = [uj('div', 'tvsav-kep', el), uj('div', 'tvsav-kep', el)];
         reszek.video = uj('div', 'tvsav-video', el);
         uj('div', 'tvsav-arnyek', el);
@@ -84,13 +86,15 @@
         reszek.logo.alt = '';
         reszek.cim = uj('div', 'tvsav-cim', t);
         reszek.adatok = uj('div', 'tvsav-adatok', t);
+        reszek.mufaj = classic ? uj('div', 'tvsav-adatok tvsav-mufaj', t) : null;
         reszek.leiras = uj('div', 'tvsav-leiras', t);
         reszek.logo.addEventListener('error', function () { logoHelyettCim(); });
 
         var g = uj('div', 'tvsav-gombok', el);
         reszek.lejatszas = gomb('tvsav-fo', 'play_arrow', 'Lejátszás', g, lejatszas);
         reszek.lejatszasSzoveg = uj('span', 'tvsav-szoveg', reszek.lejatszas);
-        gomb('', 'info', 'Részletek', g, reszletek);
+        var info = gomb('', 'info', 'Részletek', g, reszletek);
+        if (classic) { g.insertBefore(info, reszek.lejatszas); }
         reszek.kedvenc = gomb('', 'favorite_border', 'Kedvenc', g, kedvenc);
 
         reszek.hang = gomb('tvsav-hang', hangos ? 'volume_up' : 'volume_off', 'Előzetes hangja', g, hangValt);
@@ -116,6 +120,13 @@
         return p >= 60 ? Math.floor(p / 60) + ' ó ' + (p % 60) + ' p' : p + ' perc';
     }
 
+    // Mikor lenne vége, ha most indulna (vagy folytatódna)
+    function vege(f) {
+        var hatra = f.RunTimeTicks - ((f.UserData && f.UserData.PlaybackPositionTicks) || 0);
+        var d = new Date(Date.now() + hatra / 10000), p = d.getMinutes();
+        return d.getHours() + ':' + (p < 10 ? '0' : '') + p;
+    }
+
     function rajzol() {
         var f = lista[index], sorszam = index;
         if (!f || !el) { return; }
@@ -123,7 +134,7 @@
         reszek.uzenet.textContent = '';
 
         // Háttérkép: csak betöltés után úszik át, így nem villan
-        var url = kepCim(f.Id, 'Backdrop/0', f.BackdropImageTags[0], 1280);
+        var url = kepCim(f.Id, 'Backdrop/0', f.BackdropImageTags[0], KINEZET === 'classic' ? 1920 : 1280);
         var kep = new Image();
         kep.onload = function () {
             if (sorszam !== index || lista[index] !== f) { return; }
@@ -145,13 +156,16 @@
         }
 
         reszek.adatok.textContent = '';
-        var adatok = [];
-        if (f.ProductionYear) { adatok.push(String(f.ProductionYear)); }
-        if (f.CommunityRating) { adatok.push('★ ' + f.CommunityRating.toFixed(1)); }
-        if (f.Type === 'Movie' && f.RunTimeTicks) { adatok.push(perc(f.RunTimeTicks)); }
-        if (f.Genres && f.Genres.length) { adatok.push(f.Genres.slice(0, 2).join(' · ')); }
-        if (f.OfficialRating) { adatok.push(f.OfficialRating); }
-        adatok.forEach(function (a) { uj('span', '', reszek.adatok).textContent = a; });
+        var adatok = [], ev = f.ProductionYear ? String(f.ProductionYear) : '', film = f.Type === 'Movie' && f.RunTimeTicks;
+        var pont = f.CommunityRating ? '★ ' + f.CommunityRating.toFixed(1) : '';
+        if (KINEZET === 'classic') {
+            adatok = [pont, ev, f.OfficialRating, film ? 'Vége: ' + vege(f) : ''];
+            reszek.mufaj.textContent = '';
+            (f.Genres || []).slice(0, 3).forEach(function (m) { uj('span', '', reszek.mufaj).textContent = m; });
+        } else {
+            adatok = [ev, pont, film ? perc(f.RunTimeTicks) : '', (f.Genres || []).slice(0, 2).join(' · '), f.OfficialRating];
+        }
+        adatok.forEach(function (a) { if (a) { uj('span', '', reszek.adatok).textContent = a; } });
 
         reszek.leiras.textContent = f.Overview || '';
         reszek.lejatszasSzoveg.textContent =

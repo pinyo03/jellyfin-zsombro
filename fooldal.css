@@ -18,13 +18,27 @@
 html:not(.layout-tv) .zsf-kartya .cardBox .cardScalable { border: 0 !important; border-radius: 12px !important; }
 .layout-desktop .zsf-kartya .zsf-kep { transition: transform 0.3s; }
 .layout-desktop .zsf-kartya:hover .zsf-kep { transform: scale(1.05); }
+/* Ugyanannyi hely a cím és a nyilak alatt, mint a Jellyfin saját sorainál */
+.layout-desktop .zsf-sor .sectionTitleContainer:not(.zsf-linkes) { padding-top: 1.775em !important; padding-bottom: 0.525em !important; }
+.layout-mobile .zsf-sor .sectionTitleContainer:not(.zsf-linkes) { padding-bottom: 0.4em !important; }
+.zsf-kartya .cardBox { margin-top: 0.6em !important; }
 .zsf-belso { position: relative; width: 100%; height: 0; padding-bottom: 56.25%; }
 .zsf-kep, .zsf-arny { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 .zsf-kep { background-size: cover; background-position: center 25%; }
-.zsf-poszter { position: absolute; background-size: cover; background-position: center; background-color: rgba(var(--darkest), 0.6); }
+.zsf-poszter { position: absolute; background-size: cover; background-position: center; background-color: rgb(var(--dark-apparent)); }
 .zsf-szoveg { position: absolute; z-index: 1; text-align: left; font-size: 1.1em; }
 .zsf-nev { font-weight: 800; line-height: 1.12; color: rgb(var(--white)); text-shadow: 0 0.05em 0.35em rgba(0, 0, 0, 0.55); }
 .zsf-al { margin-top: 0.3em; font-size: 0.8em; color: rgba(var(--white), 0.85); text-shadow: 0 0.05em 0.3em rgba(0, 0, 0, 0.6); }
+
+/* Ha nincs kép (vagy nem tölthető be), a Jellyfin logója látszik; a betöltött kép eltakarja */
+.zsf-csempe .zsf-belso::before, .zsf-top .zsf-poszter::before, .zsf-nincskep .zsf-belso::before {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background: var(--jf-logo) center / 34% auto no-repeat;
+}
+.zsf-csempe .zsf-belso::before { background-position: 86% 42%; background-size: 24% auto; }
+.zsf-top .zsf-poszter[style*="url"]::before { display: none; }
+.zsf-nincskep .zsf-belso::before { bottom: 38%; background-size: auto 62%; background-position: center bottom; }
+.zsf-nincskep .zsf-szoveg { top: 66% !important; -webkit-transform: none !important; transform: none !important; }
 
 /* Műfajok, évtizedek: színes csempék */
 .zsf-csempe .zsf-szoveg { left: 7%; right: 7%; bottom: 9%; }
@@ -41,11 +55,8 @@ html:not(.layout-tv) .zsf-kartya .cardBox .cardScalable { border: 0 !important; 
   border-radius: 1em; background: rgb(var(--accent));
 }
 .zsf-alsor { margin-top: 0.4em; background: linear-gradient(180deg, rgba(var(--dark-apparent), 0.6), rgba(var(--dark-apparent), 0)); }
-.zsf-alsor .sectionTitleContainer { padding-top: 0.7em !important; }
-.zsf-alsor .sectionTitle { font-size: 1.15em !important; }
 /* TV-n a kártya gomb, és középre rendezné a tartalmát: ne nyúljon a sor magasságára */
 .zsf-osszes { -webkit-align-self: flex-start; align-self: flex-start; }
-.zsf-osszes .cardBox { margin-top: 0.6em !important; }
 .zsf-osszes .zsf-belso { padding-bottom: 150%; background: linear-gradient(160deg, rgb(var(--dark-highlight)), rgb(var(--dark))); }
 .zsf-osszes .material-icons { color: rgb(var(--accent)); }
 .zsf-osszes .zsf-szoveg { top: 50%; left: 6%; right: 6%; text-align: center; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
