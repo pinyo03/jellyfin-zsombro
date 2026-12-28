@@ -1,5 +1,18 @@
 /* A főoldal saját sorai (fooldal.js). Régi TV-motorra is: nincs gap, aspect-ratio, inset, :has. */
 
+/* A csempék színei: a téma korallja, sötétkékjei és a kettő közti átmenetek */
+.zsf-szin0 { --zsf: 224, 88, 88; }    /* korall */
+.zsf-szin1 { --zsf: 50, 74, 118; }    /* világosabb sötétkék */
+.zsf-szin2 { --zsf: 120, 62, 88; }    /* szilva */
+.zsf-szin3 { --zsf: 34, 52, 88; }     /* sötétkék */
+.zsf-szin4 { --zsf: 176, 74, 86; }    /* mélyrózsa */
+.zsf-szin5 { --zsf: 74, 50, 78; }     /* sötét szilva */
+.zsf-csempe .zsf-arny {
+  background:
+    linear-gradient(0deg, rgba(var(--darkest), 0.55) 0%, rgba(var(--darkest), 0) 60%),
+    linear-gradient(75deg, rgba(var(--zsf), 0.94) 0%, rgba(var(--zsf), 0.6) 45%, rgba(var(--darkest), 0.2) 100%);
+}
+
 .zsf-kartya { text-decoration: none; color: inherit; white-space: normal; }
 .zsf-kartya .cardScalable { overflow: hidden; background: rgb(var(--darker)); }
 html:not(.layout-tv) .zsf-kartya .cardBox .cardScalable { border: 0 !important; border-radius: 12px !important; }
@@ -10,8 +23,8 @@ html:not(.layout-tv) .zsf-kartya .cardBox .cardScalable { border: 0 !important; 
 .zsf-kep { background-size: cover; background-position: center 25%; }
 .zsf-poszter { position: absolute; background-size: cover; background-position: center; background-color: rgba(var(--darkest), 0.6); }
 .zsf-szoveg { position: absolute; z-index: 1; text-align: left; font-size: 1.1em; }
-.zsf-nev { font-weight: 800; line-height: 1.12; color: #fff; text-shadow: 0 0.05em 0.35em rgba(0, 0, 0, 0.55); }
-.zsf-al { margin-top: 0.3em; font-size: 0.8em; color: rgba(255, 255, 255, 0.88); text-shadow: 0 0.05em 0.3em rgba(0, 0, 0, 0.6); }
+.zsf-nev { font-weight: 800; line-height: 1.12; color: rgb(var(--white)); text-shadow: 0 0.05em 0.35em rgba(0, 0, 0, 0.55); }
+.zsf-al { margin-top: 0.3em; font-size: 0.8em; color: rgba(var(--white), 0.85); text-shadow: 0 0.05em 0.3em rgba(0, 0, 0, 0.6); }
 
 /* Műfajok, évtizedek: színes csempék */
 .zsf-csempe .zsf-szoveg { left: 7%; right: 7%; bottom: 9%; }
@@ -20,20 +33,21 @@ html:not(.layout-tv) .zsf-kartya .cardBox .cardScalable { border: 0 !important; 
 
 /* Kinyíló sorok: a kiválasztott kártya marad fényes, alatta a címei */
 .zsf-kartya { cursor: pointer; }
-.zsf-nyitva .card .cardScalable { opacity: 0.5; }
+.zsf-nyitva .card .cardScalable { opacity: 0.6; }
 .zsf-nyitva .card.zsf-valasztott .cardScalable, .zsf-nyitva .card:focus .cardScalable, .layout-desktop .zsf-nyitva .card:hover .cardScalable { opacity: 1; }
 .zsf-valasztott .cardBox { position: relative; }
 .zsf-valasztott .cardBox::before {
   content: ''; position: absolute; z-index: 3; left: 50%; bottom: -0.55em; width: 2.6em; height: 0.28em; margin-left: -1.3em;
   border-radius: 1em; background: rgb(var(--accent));
 }
-.zsf-alsor { margin-top: 0.4em; background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0)); }
+.zsf-alsor { margin-top: 0.4em; background: linear-gradient(180deg, rgba(var(--dark-apparent), 0.6), rgba(var(--dark-apparent), 0)); }
 .zsf-alsor .sectionTitleContainer { padding-top: 0.7em !important; }
 .zsf-alsor .sectionTitle { font-size: 1.15em !important; }
 /* TV-n a kártya gomb, és középre rendezné a tartalmát: ne nyúljon a sor magasságára */
 .zsf-osszes { -webkit-align-self: flex-start; align-self: flex-start; }
 .zsf-osszes .cardBox { margin-top: 0.6em !important; }
-.zsf-osszes .zsf-belso { padding-bottom: 150%; background: linear-gradient(160deg, rgba(var(--accent), 0.85), rgba(62, 124, 177, 0.85)); }
+.zsf-osszes .zsf-belso { padding-bottom: 150%; background: linear-gradient(160deg, rgb(var(--dark-highlight)), rgb(var(--dark))); }
+.zsf-osszes .material-icons { color: rgb(var(--accent)); }
 .zsf-osszes .zsf-szoveg { top: 50%; left: 6%; right: 6%; text-align: center; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
 
 /* Legjobbra értékelt: nagy sorszám, mellette a poszter */
@@ -51,7 +65,7 @@ html:not(.layout-tv) .zsf-kartya .cardBox .cardScalable { border: 0 !important; 
 
 /* Stúdiók */
 .zsf-studio { width: 44vw; }
-.zsf-studio .cardScalable { background: linear-gradient(135deg, rgba(var(--accent), 0.85), rgba(62, 124, 177, 0.85)); }
+.zsf-studio .cardScalable { background: linear-gradient(135deg, rgb(var(--dark-highlight)), rgb(var(--dark))); }
 .zsf-studio .zsf-szoveg { top: 50%; left: 8%; right: 8%; text-align: center; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
 
 @media (min-width: 43.75em) {

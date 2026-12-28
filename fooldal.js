@@ -20,7 +20,7 @@
     var LEGFELJEBB = 20;              // ennyi kártya egy sorban
     var FRISSITES_PERC = 5;           // ennyi idő után kéri le újra az adatokat
 
-    var SZINEK = ['255,107,102', '62,124,177', '142,125,190', '64,145,130', '214,140,60', '190,80,120'];
+    var SZINEK_SZAMA = 6;             // a csempék színei a fooldal.css elején vannak (zsf-szin0 … zsf-szin5)
     var adat = null, adatIdeje = 0, adatKi = '', kero = null;
     var valasztott = {};              // melyik sorban mi van kinyitva, pl. { mufajok: azonosító }
 
@@ -141,11 +141,10 @@
     }
 
     function csempe(o, i) {
-        var sz = SZINEK[i % SZINEK.length];
         return kartya({
-            osztaly: 'overflowBackdropCard zsf-csempe ' + (o.osztaly || ''), id: o.id, tipus: o.tipus, nev: o.nev, muvelet: o.muvelet,
+            osztaly: 'overflowBackdropCard zsf-csempe zsf-szin' + (i % SZINEK_SZAMA) + ' ' + (o.osztaly || ''), id: o.id, tipus: o.tipus, nev: o.nev, muvelet: o.muvelet,
             belso: lusta('zsf-kep', o.kep) +
-                '<div class="zsf-arny" style="background:linear-gradient(75deg,rgba(' + sz + ',0.92) 0%,rgba(' + sz + ',0.55) 45%,rgba(20,32,56,0.15) 100%)"></div>' +
+                '<div class="zsf-arny"></div>' +
                 '<div class="zsf-szoveg"><div class="zsf-nev">' + esc(o.nev) + '</div><div class="zsf-al">' + o.db + ' cím</div></div>'
         });
     }
