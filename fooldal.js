@@ -21,7 +21,8 @@
     var FRISSITES_PERC = 5;           // ennyi idő után kéri le újra az adatokat
 
     var SZINEK = ['255,107,102', '62,124,177', '142,125,190', '64,145,130', '214,140,60', '190,80,120'];
-    var adat = null, adatIdeje = 0, adatKi = '', kero = null, valasztott = 0;
+    var adat = null, adatIdeje = 0, adatKi = '', kero = null;
+    var valasztott = {};              // melyik sorban mi van kinyitva, pl. { mufajok: azonosító }
 
     function api() { return window.ApiClient; }
     function ki() { try { return api().getCurrentUserId() || ''; } catch (e) { return ''; } }
@@ -132,7 +133,7 @@
         var ut = o.tipus === 'Genre' ? '#/list?genreId=' + o.id : (o.tipus === 'Studio' ? '#/list?studioId=' + o.id : '#/details?id=' + o.id);
         t = t || o.muvelet === 'none';
         return (t ? '<button type="button" ' + nev + '>' : '<a href="' + ut + '&amp;serverId=' + esc(sid) + '" ' + nev + '>') +
-            '<div class="cardBox"><div class="cardScalable"><div class="zsf-belso">' + o.belso + '</div></div>' + (o.alatta || '') + '</div>' +
+            '<div class="cardBox' + (o.doboz || '') + '"><div class="cardScalable"><div class="zsf-belso">' + o.belso + '</div></div>' + (o.alatta || '') + '</div>' +
             (t ? '</button>' : '</a>');
     }
     function lusta(osztaly, url) {
@@ -150,7 +151,7 @@
     }
     function mufajKartya(m, i) { return csempe({ id: m.Id, tipus: 'Genre', nev: m.Name, kep: m.kep, db: m.cimek.length }, i); }
     function evtizedKartya(e, i) {
-        return csempe({ id: 'e' + e.ev, tipus: 'Evtized', muvelet: 'none', nev: evtizedNev(e.ev), kep: e.kep, db: e.cimek.length, osztaly: 'zsf-evtized' + (e.ev === valasztott ? ' zsf-valasztott' : '') }, i);
+        return csempe({ id: 'e' + e.ev, tipus: 'Evtized', muvelet: 'none', nev: evtizedNev(e.ev), kep: e.kep, db: e.cimek.length, osztaly: 'zsf-evtized' }, i);
     }
 
     function studioKartya(s) {
@@ -232,9 +233,9 @@
                 l.sort(function (x, y) { return y.ev - x.ev; });
                 l.forEach(function (x) { kepetValaszt(x, h); });
                 if (l.length < 2) { return; }
-                if (!m[valasztott]) { valasztott = napiKever(l)[0].ev; }
+                // Itt egy évtized mindig nyitva indul
+                if (!('evtizedek' in valasztott)) { valasztott.evtizedek = 'e' + napiKever(l)[0].ev; }
                 sor('evtizedek', 'Évtizedek', l, { html: evtizedKartya, legalabb: 2 });
-                sor('evtizedfilmjei', evtizedNev(valasztott), napiKever(m[valasztott].cimek), { legalabb: 1, alsor: true });
             },
             ujra: function () {
                 sor('ujra', 'Nézd újra', napiKever(film.filter(function (c) { return nezett(c) && c.CommunityRating >= UJRA_PONT; })));
@@ -253,7 +254,113 @@
         return ki;
     }
 
+    // ---- Kinyíló sorok: egy kártyára kattintva alatta jönnek a címei ----
+    var NYITHATO = {
+        gyujtemenyek: function (a, id) {
+            var g = a.gyujt.filter(function (x) { return x.Id === id; })[0];
+            if (!g) { return null; }
+            if (!g.tagok) {
+                g.tagok = lekeres('Users/' + ki() + '/Items', {
+                    ParentId: id, Fields: 'PrimaryImageAspectRatio', ImageTypeLimit: 1, EnableImageTypes: 'Primary,Backdrop,Thumb',
+                    SortBy: 'PremiereDate,ProductionYear,SortName'
+                }).then(tomb, function () { g.tagok = null; return []; });
+            }
+            return { cim: g.Name, elemek: g.tagok, tipus: 'BoxSet' };
+        },
+        mufajok: function (a, id) { return csoportTartalom(a, 'GenreItems', id, 'Genre'); },
+        studiok: function (a, id) { return csoportTartalom(a, 'Studios', id, 'Studio'); },
+        evtizedek: function (a, id) {
+            var l = a.cimek.filter(function (c) { return 'e' + evtized(c) === id; });
+            return l.length ? { cim: evtizedNev(parseInt(id.slice(1), 10)), elemek: napiKever(l) } : null;
+        }
+    };
+    function csoportTartalom(a, mezo, id, tipus) {
+        var g = csoportok(a.cimek, mezo).filter(function (x) { return x.Id === id; })[0];
+        if (!g) { return null; }
+        // Előre, amit még nem láttál
+        var l = napiKever(g.cimek);
+        return { cim: g.Name, elemek: l.filter(function (c) { return !nezett(c); }).concat(l.filter(nezett)), tipus: tipus };
+    }
+
+    function osszesKartya(id, tipus, db) {
+        return kartya({
+            osztaly: 'overflowPortraitCard zsf-osszes', id: id, tipus: tipus, nev: 'Összes megnyitása', doboz: ' cardBox-bottompadded',
+            belso: '<div class="zsf-szoveg"><span class="material-icons arrow_forward" aria-hidden="true"></span><div class="zsf-nev">Összes</div>' +
+                '<div class="zsf-al">' + db + ' cím</div></div>'
+        });
+    }
+
+    // A sor és az alatta lévő együtt férjen a képernyőre, de a kattintott kártya se csússzon ki
+    function odagorget(kartyaEl, also) {
+        if (also.classList.contains('hide')) { return; }
+        var d = Math.min(also.getBoundingClientRect().bottom - window.innerHeight + 24, kartyaEl.getBoundingClientRect().top - 90);
+        if (d <= 0) { return; }
+        try { window.scrollBy({ top: d, behavior: 'smooth' }); } catch (e) { window.scrollBy(0, d); }
+    }
+
+    function nyithatova(sec, s, nativ) {
+        var also = document.createElement('div');
+        also.className = 'verticalSection hide zsf-sor zsf-alsor';
+        also.setAttribute('data-sor', s.kulcs);
+        also.innerHTML = '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left"><h2 class="sectionTitle sectionTitle-cards"></h2></div>' + GORGETO;
+        sec.parentNode.insertBefore(also, sec.nextSibling);
+        var tar = sec.querySelector('.itemsContainer'), alTar = also.querySelector('.itemsContainer'), mutatott = null, kattintott = null;
+
+        function jelol() {
+            var k = tar.querySelectorAll('.card');
+            for (var i = 0; i < k.length; i++) {
+                var v = k[i].getAttribute('data-id') === valasztott[s.kulcs];
+                k[i].classList.toggle('zsf-valasztott', v);
+            }
+            sec.classList.toggle('zsf-nyitva', !!valasztott[s.kulcs]);
+        }
+        function frissit() { if (alTar.resume) { alTar.resume({ refresh: true }); } }
+
+        tar.afterRefresh = jelol;
+        alTar.parentContainer = also;
+        alTar.fetchData = function () {
+            var id = valasztott[s.kulcs];
+            mutatott = null;
+            if (!id) { return Promise.resolve([]); }
+            return betolt().then(function (a) {
+                var t = NYITHATO[s.kulcs](a, id);
+                if (!t) { return []; }
+                return Promise.resolve(t.elemek).then(function (l) {
+                    // Közben mást választott: a friss kérés majd kirajzolja
+                    if (valasztott[s.kulcs] !== id) { return []; }
+                    also.querySelector('.sectionTitle').textContent = t.cim;
+                    mutatott = { id: id, tipus: t.tipus, db: l.length };
+                    return t.tipus ? l.slice(0, LEGFELJEBB) : l.slice(0, 60);
+                });
+            }, function () { return []; });
+        };
+        alTar.getItemsHtml = function (l) {
+            return nativ(l) + (l.length && mutatott && mutatott.tipus ? osszesKartya(mutatott.id, mutatott.tipus, mutatott.db) : '');
+        };
+        alTar.afterRefresh = function () {
+            if (kattintott) { var k = kattintott; kattintott = null; setTimeout(function () { odagorget(k, also); }, 60); }
+        };
+
+        sec.addEventListener('click', function (e) {
+            var k = e.target.closest('.card'), m = e.target.closest('[data-action]');
+            // A kártyán lévő lejátszás, kedvenc és menü gomb a régi módon működik
+            if (!k || e.ctrlKey || e.metaKey || (m && m !== k && m.getAttribute('data-action') !== 'link')) { return; }
+            e.preventDefault(); e.stopPropagation();
+            var id = k.getAttribute('data-id');
+            valasztott[s.kulcs] = valasztott[s.kulcs] === id ? null : id;
+            kattintott = valasztott[s.kulcs] ? k : null;
+            jelol();
+            var g = also.querySelector('.emby-scroller');
+            if (g && g.scrollToBeginning) { g.scrollToBeginning(); }
+            frissit();
+        }, true);
+        setTimeout(function () { jelol(); frissit(); }, 0);
+    }
+
     // ---- Beillesztés ----
+    var GORGETO = '<div is="emby-scroller" class="padded-top-focusscale padded-bottom-focusscale" data-centerfocus="true">' +
+        '<div is="emby-itemscontainer" class="itemsContainer scrollSlider focuscontainer-x"></div></div>';
+
     function lathatoFooldal() {
         var l = document.querySelectorAll('.homeSectionsContainer');
         for (var i = 0; i < l.length; i++) { if (l[i].getClientRects().length) { return l[i]; } }
@@ -283,13 +390,12 @@
 
     function sorEpit(szulo, s) {
         var sec = document.createElement('div');
-        sec.className = 'verticalSection hide zsf-sor zsf-' + s.kulcs + (s.alsor ? ' zsf-alsor' : '');
+        sec.className = 'verticalSection hide zsf-sor zsf-' + s.kulcs;
         var cim = '<h2 class="sectionTitle sectionTitle-cards">' + esc(s.cim) + '</h2>';
         sec.innerHTML = '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left">' +
             (s.link && !tv() ? '<a is="emby-linkbutton" href="' + esc(s.link) + '" class="more button-flat button-flat-mini sectionTitleTextButton">' + cim +
                 '<span class="material-icons chevron_right" aria-hidden="true"></span></a>' : cim) + '</div>' +
-            '<div is="emby-scroller" class="padded-top-focusscale padded-bottom-focusscale" data-centerfocus="true">' +
-            '<div is="emby-itemscontainer" class="itemsContainer scrollSlider focuscontainer-x"></div></div>';
+            GORGETO;
         szulo.appendChild(sec);
         return sec;
     }
@@ -318,21 +424,8 @@
                     }, function () { return s.elemek; });
                 };
                 setTimeout(function () { if (tar.resume) { tar.resume({ refresh: true }); } }, 0);
+                if (NYITHATO[s.kulcs] && nativ) { nyithatova(sec, s, nativ); }
             });
-            // Évtized választása: az alatta lévő sor cserélődik
-            doboz.addEventListener('click', function (e) {
-                var k = e.target.closest('.zsf-evtized');
-                if (!k) { return; }
-                e.preventDefault(); e.stopPropagation();
-                valasztott = parseInt(k.getAttribute('data-id').slice(1), 10);
-                var mind = doboz.querySelectorAll('.zsf-evtized');
-                for (var i = 0; i < mind.length; i++) { mind[i].classList.toggle('zsf-valasztott', mind[i] === k); }
-                var also = doboz.querySelector('.zsf-evtizedfilmjei');
-                if (!also) { return; }
-                var gorgeto = also.querySelector('.emby-scroller');
-                if (gorgeto && gorgeto.scrollToBeginning) { gorgeto.scrollToBeginning(); }
-                also.querySelector('.itemsContainer').resume({ refresh: true });
-            }, true);
         }, function (e) {
             console.warn('Főoldal sorai:', e);
             // Egy perc múlva újra próbálja

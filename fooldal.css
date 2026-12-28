@@ -16,13 +16,25 @@ html:not(.layout-tv) .zsf-kartya .cardBox .cardScalable { border: 0 !important; 
 /* Műfajok, évtizedek: színes csempék */
 .zsf-csempe .zsf-szoveg { left: 7%; right: 7%; bottom: 9%; }
 .zsf-csempe .zsf-nev { font-size: 1.45em; }
-.zsf-evtized { cursor: pointer; }
-.zsf-evtized .zsf-arny { opacity: 0.82; }
-.zsf-evtized .zsf-szoveg::before { content: ''; display: block; width: 0; height: 0.25em; margin-bottom: 0.5em; border-radius: 1em; background: #fff; transition: width 0.2s; }
-.zsf-valasztott .zsf-szoveg::before { width: 2.6em; }
-.zsf-valasztott .zsf-arny { opacity: 1; }
-.zsf-alsor .sectionTitleContainer { padding-top: 0 !important; }
+.zsf-szoveg .material-icons { font-size: 2.2em; margin-bottom: 0.2em; }
+
+/* Kinyíló sorok: a kiválasztott kártya marad fényes, alatta a címei */
+.zsf-kartya { cursor: pointer; }
+.zsf-nyitva .card .cardScalable { opacity: 0.5; }
+.zsf-nyitva .card.zsf-valasztott .cardScalable, .zsf-nyitva .card:focus .cardScalable, .layout-desktop .zsf-nyitva .card:hover .cardScalable { opacity: 1; }
+.zsf-valasztott .cardBox { position: relative; }
+.zsf-valasztott .cardBox::before {
+  content: ''; position: absolute; z-index: 3; left: 50%; bottom: -0.55em; width: 2.6em; height: 0.28em; margin-left: -1.3em;
+  border-radius: 1em; background: rgb(var(--accent));
+}
+.zsf-alsor { margin-top: 0.4em; background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0)); }
+.zsf-alsor .sectionTitleContainer { padding-top: 0.7em !important; }
 .zsf-alsor .sectionTitle { font-size: 1.15em !important; }
+/* TV-n a kártya gomb, és középre rendezné a tartalmát: ne nyúljon a sor magasságára */
+.zsf-osszes { -webkit-align-self: flex-start; align-self: flex-start; }
+.zsf-osszes .cardBox { margin-top: 0.6em !important; }
+.zsf-osszes .zsf-belso { padding-bottom: 150%; background: linear-gradient(160deg, rgba(var(--accent), 0.85), rgba(62, 124, 177, 0.85)); }
+.zsf-osszes .zsf-szoveg { top: 50%; left: 6%; right: 6%; text-align: center; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
 
 /* Legjobbra értékelt: nagy sorszám, mellette a poszter */
 .zsf-top { width: 56vw; }

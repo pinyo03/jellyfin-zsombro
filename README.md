@@ -14,20 +14,20 @@ A saját Jellyfinem (12.4) kinézete és egy könnyű TV-s sáv.
 **Kinézet → Egyéni CSS-kód** (csak ez az egy sor):
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.5.0/zsombro.css");
+@import url("https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.5.1/zsombro.css");
 ```
 
 **JavaScript Injector** plugin → új script → Script URL:
 
 ```
-https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.5.0/tv-sav.js
+https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.5.1/tv-sav.js
 ```
 
 Az „Allow external script URLs” legyen bekapcsolva.
 
 ## Frissítés
 
-1. Módosítás, commit, majd új címke: `git tag v1.5.1 && git push --tags`
+1. Módosítás, commit, majd új címke: `git tag v1.5.2 && git push --tags`
 2. A Jellyfinben mindkét címben átírni a verziót.
 
 Már kiadott címkét ne mozgass: a jsDelivr a régi tartalmat tárolja hozzá.
@@ -45,3 +45,5 @@ A `tv-sav.js` végén, az `ALAP` blokkban. Mindenki ezt kapja, amíg a fogasker�
 ## A főoldal sorai
 
 A `fooldal.js` elején: a `SOROK` listában a sorok sorrendje (amit kiveszel, az nem jelenik meg), alatta az, hogy melyik könyvtár sora elé kerüljenek, hány cím kell egy sorhoz, és hány perctől nem számít rövidnek egy film. A műfajsorok és az ajánlások naponta változnak.
+
+A gyűjtemények, műfajok, évtizedek és stúdiók kártyáira kattintva alatta nyílnak ki a címeik, újabb kattintásra bezárul. A teljes oldalukat a sor végén az „Összes” kártya nyitja meg.
