@@ -1014,3 +1014,15 @@
         try { alapok(sp); } catch (e2) { console.warn('Media Bar alapbeállítások:', e2); }
     }, 50);
 })();
+
+/* A főoldal saját sorai külön fájlban vannak, ugyanabból a mappából töltjük be */
+(function () {
+    'use strict';
+    var en = document.currentScript;
+    if (window.__zsFooldalKer || !en || !/tv-sav\.js/.test(en.src)) { return; }
+    window.__zsFooldalKer = true;
+    var s = document.createElement('script');
+    s.src = en.src.replace(/tv-sav\.js/, 'fooldal.js');
+    s.async = true;
+    document.head.appendChild(s);
+})();

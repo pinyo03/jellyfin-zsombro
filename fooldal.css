@@ -1,0 +1,68 @@
+/* A főoldal saját sorai (fooldal.js). Régi TV-motorra is: nincs gap, aspect-ratio, inset, :has. */
+
+.zsf-kartya { text-decoration: none; color: inherit; white-space: normal; }
+.zsf-kartya .cardScalable { overflow: hidden; background: rgb(var(--darker)); }
+html:not(.layout-tv) .zsf-kartya .cardBox .cardScalable { border: 0 !important; border-radius: 12px !important; }
+.layout-desktop .zsf-kartya .zsf-kep { transition: transform 0.3s; }
+.layout-desktop .zsf-kartya:hover .zsf-kep { transform: scale(1.05); }
+.zsf-belso { position: relative; width: 100%; height: 0; padding-bottom: 56.25%; }
+.zsf-kep, .zsf-arny { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.zsf-kep { background-size: cover; background-position: center 25%; }
+.zsf-poszter { position: absolute; background-size: cover; background-position: center; background-color: rgba(var(--darkest), 0.6); }
+.zsf-szoveg { position: absolute; z-index: 1; text-align: left; font-size: 1.1em; }
+.zsf-nev { font-weight: 800; line-height: 1.12; color: #fff; text-shadow: 0 0.05em 0.35em rgba(0, 0, 0, 0.55); }
+.zsf-al { margin-top: 0.3em; font-size: 0.8em; color: rgba(255, 255, 255, 0.88); text-shadow: 0 0.05em 0.3em rgba(0, 0, 0, 0.6); }
+
+/* Műfajok, évtizedek: színes csempék */
+.zsf-csempe .zsf-szoveg { left: 7%; right: 7%; bottom: 9%; }
+.zsf-csempe .zsf-nev { font-size: 1.45em; }
+.zsf-evtized { cursor: pointer; }
+.zsf-evtized .zsf-arny { opacity: 0.82; }
+.zsf-evtized .zsf-szoveg::before { content: ''; display: block; width: 0; height: 0.25em; margin-bottom: 0.5em; border-radius: 1em; background: #fff; transition: width 0.2s; }
+.zsf-valasztott .zsf-szoveg::before { width: 2.6em; }
+.zsf-valasztott .zsf-arny { opacity: 1; }
+.zsf-alsor .sectionTitleContainer { padding-top: 0 !important; }
+.zsf-alsor .sectionTitle { font-size: 1.15em !important; }
+
+/* Legjobbra értékelt: nagy sorszám, mellette a poszter */
+.zsf-top { width: 56vw; }
+.zsf-top .cardScalable { background: transparent !important; box-shadow: none !important; }
+.zsf-top .zsf-belso { padding-bottom: 80%; }
+.zsf-top .zsf-poszter { top: 0; right: 0; bottom: 0; width: 53.4%; border-radius: 12px; }
+.layout-tv .zsf-top .zsf-poszter { border-radius: 2.2vw; }
+.zsf-szam {
+  position: absolute; left: 0; bottom: 0; width: 49.5%; text-align: right; white-space: nowrap; font-weight: 800; line-height: 0.8;
+  font-size: 34vw; letter-spacing: -0.03em; color: rgba(var(--darkest), 0.35);
+  -webkit-text-stroke: 0.025em rgb(var(--accent));
+}
+.zsf-top10 .zsf-szam { font-size: 25vw; letter-spacing: -0.1em; }
+
+/* Stúdiók */
+.zsf-studio { width: 44vw; }
+.zsf-studio .cardScalable { background: linear-gradient(135deg, rgba(var(--accent), 0.85), rgba(62, 124, 177, 0.85)); }
+.zsf-studio .zsf-szoveg { top: 50%; left: 8%; right: 8%; text-align: center; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+
+@media (min-width: 43.75em) {
+  .zsf-top { width: 32vw; }
+  .zsf-szam { font-size: 19vw; }
+  .zsf-top10 .zsf-szam { font-size: 14vw; }
+  .zsf-studio { width: 23vw; }
+}
+@media (min-width: 75em) {
+  .zsf-top { width: 20vw; }
+  .zsf-szam { font-size: 12vw; }
+  .zsf-top10 .zsf-szam { font-size: 8.8vw; }
+  .zsf-studio { width: 15.5vw; }
+}
+@media (min-width: 100em) {
+  .zsf-top { width: 17vw; }
+  .zsf-szam { font-size: 10.2vw; }
+  .zsf-top10 .zsf-szam { font-size: 7.5vw; }
+  .zsf-studio { width: 13vw; }
+}
+
+/* TV */
+.layout-tv .zsf-top { width: 18.5vw; }
+.layout-tv .zsf-szam { font-size: 11vw; }
+.layout-tv .zsf-top10 .zsf-szam { font-size: 8.1vw; }
+.layout-tv .zsf-studio { width: 16vw; }
