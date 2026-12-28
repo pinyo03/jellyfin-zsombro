@@ -855,8 +855,10 @@
         trailerCaptions: false,
         trailerLibraries: ['Filmek', 'Sorozatok'],
         rememberOrderForSession: true,              // Resume where I left off
-        respectDataSaver: true
+        respectDataSaver: false                     // true: adattakarékos módban nincs előzetes
     };
+    // Ha ezt megemeled, minden eszközön egyszer felülírja a korábban mentett beállításokat
+    var ALAP_VERZIO = 2;
     var TAR = 'mediabar.config', TAR_ALAP = 'mediabar.alap', TAR_TILTOTT = 'tvsav-tiltott';
     var LEGFELJEBB_VAR_MS = 8000;                   // ennyit várunk, hogy egy előzetes elinduljon
 
@@ -875,13 +877,15 @@
 
     function alapok(sp) {
         var S = sp.STATE.slideshow, mentett = olvas(TAR) || {}, elozo = olvas(TAR_ALAP) || {}, uj = {}, van = false;
+        var felulir = (elozo.verzio || 1) < ALAP_VERZIO, tarolt = { verzio: ALAP_VERZIO };
         for (var k in ALAP) {
             // Csak azt állítjuk, amit a felhasználó még nem írt át
-            if (!(k in mentett) || (k in elozo && azonos(mentett[k], elozo[k]))) {
+            tarolt[k] = ALAP[k];
+            if (felulir || !(k in mentett) || (k in elozo && azonos(mentett[k], elozo[k]))) {
                 if (!azonos(mentett[k], ALAP[k])) { uj[k] = ALAP[k]; van = true; }
             }
         }
-        ir(TAR_ALAP, ALAP);
+        ir(TAR_ALAP, tarolt);
         if (!van) { return; }
         for (var m in uj) { mentett[m] = uj[m]; }
         if (!mentett.__v) { mentett.__v = 1; }

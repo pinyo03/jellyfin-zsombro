@@ -59,3 +59,23 @@
   width: 44%; height: 44%; font-size: 0 !important; background: var(--jf-logo) center / contain no-repeat;
 }
 .page:not(#loginPage):not(#selectServerPage):not(.type-interior) .card .cardImageIcon::before { content: none; }
+
+/* Media Bar telefonon: a bővítmény elrejti az előzetest és a hang gombját, itt visszakapcsoljuk.
+   A videó felül fut, és lefelé belesimul az elsötétített háttérképbe. */
+#slides-container:focus { outline: none; }
+@media only screen and (max-width: 767px) and (orientation: portrait) {
+  #slides-container .video-container { display: block !important; }
+  #slides-container:not(.layout-marquee) .video-container {
+    bottom: auto; height: 56vh;
+    -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%) !important;
+    mask-image: linear-gradient(180deg, #000 58%, transparent 100%) !important;
+  }
+  #slides-container:not(.layout-marquee) .video-container { z-index: 4; }
+  #slides-container:not(.layout-marquee) .gradient-overlay { z-index: 5; }
+  #slides-container:not(.layout-marquee) .slide-content { z-index: 6; }
+  #slides-container:not(.layout-marquee) .backdrop { transition: opacity 0.6s; }
+  #slides-container:not(.layout-marquee) .backdrop.with-video { opacity: 0.3; }
+  #slides-container .volume-toggle { display: block !important; right: 6.4rem; }
+  #slides-container .volume-toggle i { font-size: 2.5rem; }
+  #slides-container .volume-toggle, #slides-container .pause-button, #slides-container .ss-settings-toggle { opacity: 0.6; }
+}
