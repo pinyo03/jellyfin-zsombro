@@ -816,3 +816,201 @@
 
     if (INDITO_FUGGONY && tvEszkoz()) { fuggony(); }
 })();
+
+/*
+ * Media Bar gépen és telefonon: közös alapbeállítások és megbízhatóbb előzetesek.
+ * TV-nézetben nem fut. Aki a fogaskeréknél mást állít be, annak a sajátja marad.
+ */
+(function () {
+    'use strict';
+    if (window.__mediaBarAlap) { return; }
+    window.__mediaBarAlap = true;
+
+    // ---- Alapbeállítások (ugyanaz, mint a Slideshow panelen) ----
+    var ALAP = {
+        layout: 'classic',                          // classic | marquee | plate
+        maxMovies: 25, maxSeries: 25,               // Even mix: fele film, fele sorozat
+        libraries: ['Filmek', 'Sorozatok'],
+        shuffleInterval: 5000,                      // Slide duration, ezredmásodperc
+        slideAnimationEnabled: true,                // Motion effects
+        syncPageBackdrop: false,
+        pauseOnHover: true,
+        enableTrailers: true,
+        allowTrailersOnTouch: true,                 // Trailers on phones
+        trailerVolume: 75,
+        trailerCaptions: false,
+        trailerLibraries: ['Filmek', 'Sorozatok'],
+        rememberOrderForSession: true,              // Resume where I left off
+        respectDataSaver: true
+    };
+    var TAR = 'mediabar.config', TAR_ALAP = 'mediabar.alap', TAR_TILTOTT = 'tvsav-tiltott';
+    var LEGFELJEBB_VAR_MS = 8000;                   // ennyit várunk, hogy egy előzetes elinduljon
+
+    function olvas(kulcs) {
+        try { return JSON.parse(window.localStorage.getItem(kulcs)); } catch (e) { return null; }
+    }
+    function ir(kulcs, ertek) {
+        try { window.localStorage.setItem(kulcs, JSON.stringify(ertek)); } catch (e) { /* nem baj */ }
+    }
+    function azonos(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+    function tv() {
+        try { if (window.localStorage.getItem('layout') === 'tv') { return true; } } catch (e) { /* marad az osztály */ }
+        return document.documentElement.classList.contains('layout-tv');
+    }
+
+    function alapok(sp) {
+        var S = sp.STATE.slideshow, mentett = olvas(TAR) || {}, elozo = olvas(TAR_ALAP) || {}, uj = {}, van = false;
+        for (var k in ALAP) {
+            // Csak azt állítjuk, amit a felhasználó még nem írt át
+            if (!(k in mentett) || (k in elozo && azonos(mentett[k], elozo[k]))) {
+                if (!azonos(mentett[k], ALAP[k])) { uj[k] = ALAP[k]; van = true; }
+            }
+        }
+        ir(TAR_ALAP, ALAP);
+        if (!van) { return; }
+        for (var m in uj) { mentett[m] = uj[m]; }
+        if (!mentett.__v) { mentett.__v = 1; }
+        ir(TAR, mentett);
+        if (!S.hasInitialized) { sp.applyConfig(uj, { label: 'alap' }); return; }
+        // Már épül a sáv: megvárjuk, és egyszer újrarajzoltatjuk
+        var ora = setInterval(function () {
+            if (S.isBootstrapping) { return; }
+            clearInterval(ora);
+            sp.setConfig(uj);
+        }, 100);
+    }
+
+    function elozetesek(sp) {
+        var S = sp.STATE.slideshow, M = sp.SlideshowManager, C = sp.SlideCreator;
+        var valaszt = C.selectTrailerVideoId, indit = M.startTrailer, hiba = M.onPlayerError;
+        var kiprobalt = {}, elindult = null, varas = 0;
+        var tiltott = olvas(TAR_TILTOTT);
+        if (!Array.isArray(tiltott)) { tiltott = []; }
+
+        if (sp.CONFIG.trailerPlaybackWatchdogMs < LEGFELJEBB_VAR_MS) { sp.CONFIG.trailerPlaybackWatchdogMs = LEGFELJEBB_VAR_MS; }
+
+        function szurt(lista, nemKell) {
+            return (Array.isArray(lista) ? lista : []).filter(function (t) {
+                var m = /(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/.exec((t && t.Url) || '');
+                return m && tiltott.indexOf(m[1]) < 0 && nemKell.indexOf(m[1]) < 0;
+            });
+        }
+        function mostani(itemId) { return S.itemIds[S.currentSlideIndex] === itemId; }
+
+        // A tudottan letiltott előzetest már ki sem választja
+        C.selectTrailerVideoId = function (lista) { return valaszt.call(C, szurt(lista, [])); };
+
+        M.startTrailer = function (index, itemId, folytat) {
+            var p = S.players[itemId];
+            if (!S.slideVideoIds[itemId]) { folytat(); return; } // közben kiderült, hogy egyik sem játszható
+            if (S.currentSlideIndex === index && !S.isPaused && S.slideVideoIds[itemId] &&
+                !(p && typeof p.playVideo === 'function') && varas * 300 < LEGFELJEBB_VAR_MS) {
+                // A YouTube lejátszója még töltődik: a dia megvárja
+                varas++;
+                if (S.slideInterval) { S.slideInterval.stop(); }
+                S.trailerStartTimer = setTimeout(function () { M.startTrailer(index, itemId, folytat); }, 300);
+                return;
+            }
+            varas = 0;
+            elindult = itemId;
+            S.trailerWatchdog = null;
+            indit.call(M, index, itemId, folytat);
+            // Amíg indul, ne lapozzon tovább; ha nem indul el, az őridő folytatja a váltást
+            if (S.trailerWatchdog && !S.isVideoPlaying && S.slideInterval) { S.slideInterval.stop(); }
+        };
+
+        function kovetkezo(itemId, kod) {
+            var film = S.loadedItems[itemId], p = S.players[itemId], volt = kiprobalt[itemId] || (kiprobalt[itemId] = []);
+            var id = S.slideVideoIds[itemId];
+            if (id && volt.indexOf(id) < 0) { volt.push(id); }
+            if (id && (kod === 100 || kod === 101 || kod === 150) && tiltott.indexOf(id) < 0) {
+                tiltott.push(id);
+                tiltott = tiltott.slice(-300);
+                ir(TAR_TILTOTT, tiltott);
+            }
+            var uj = film && valaszt.call(C, szurt(film.RemoteTrailers, volt));
+            if (!uj || !p || p.isLocal || typeof p.loadVideoById !== 'function') { return false; }
+            S.slideVideoIds[itemId] = uj;
+            if (!mostani(itemId) || elindult !== itemId) { p.cueVideoById(uj); return true; }
+            if (S.slideInterval) { S.slideInterval.stop(); }
+            if (S.isMuted) { p.mute(); } else { p.unMute(); p.setVolume(sp.CONFIG.trailerVolume); }
+            p.loadVideoById(uj);
+            clearTimeout(S.trailerWatchdog);
+            S.trailerWatchdog = setTimeout(function () {
+                if (mostani(itemId) && !S.isVideoPlaying) { M.resumeAfterTrailer(itemId); }
+            }, LEGFELJEBB_VAR_MS);
+            return true;
+        }
+
+        M.onPlayerError = function (e, itemId, kontener) {
+            // Egy már lecserélt lejátszó késve érkező hibája nem számít
+            if (e && e.target && e.target !== S.players[itemId]) { return; }
+            if (kovetkezo(itemId, e && e.data)) { return; }
+            hiba.call(M, e, itemId, kontener);
+        };
+
+        // Ami még a javítás betöltése előtt bukott el
+        Object.keys(S.players).forEach(function (itemId) {
+            var film = S.loadedItems[itemId];
+            if (S.slideVideoIds[itemId] !== null || !film) { return; }
+            S.slideVideoIds[itemId] = valaszt.call(C, film.RemoteTrailers);
+            if (mostani(itemId)) { elindult = itemId; }
+            if (!kovetkezo(itemId, 150)) { S.slideVideoIds[itemId] = null; }
+        });
+    }
+
+    // A Media Bar 6.1.3-ban nem indul el az automatikus lapozás (a 6.1.4-ben már igen, ott ez nem fut)
+    function Idozito(hivas, koz) {
+        this.callback = hivas; this.interval = koz; this.remaining = koz;
+        this.timerId = null; this.resumeId = null; this.startedAt = null;
+    }
+    Idozito.prototype = {
+        torol: function () { clearInterval(this.timerId); clearTimeout(this.resumeId); this.timerId = this.resumeId = null; },
+        stop: function () { this.torol(); this.remaining = this.interval; this.startedAt = null; return this; },
+        start: function () {
+            if (this.timerId || this.resumeId) { return this; }
+            this.startedAt = Date.now(); this.remaining = this.interval;
+            this.timerId = setInterval(this.callback, this.interval);
+            return this;
+        },
+        pause: function () {
+            if (!this.timerId && !this.resumeId) { return this; }
+            var eltelt = Date.now() - this.startedAt;
+            this.torol();
+            this.remaining = Math.max(0, this.interval - (eltelt % this.interval));
+            return this;
+        },
+        resume: function () {
+            var t = this;
+            if (t.timerId || t.resumeId) { return t; }
+            if (t.remaining >= t.interval) { return t.start(); }
+            t.startedAt = Date.now() - (t.interval - t.remaining);
+            t.resumeId = setTimeout(function () { t.resumeId = null; t.start(); t.callback(); }, t.remaining);
+            return t;
+        },
+        restart: function () { return this.stop().start(); }
+    };
+
+    function lapozas(sp) {
+        var S = sp.STATE.slideshow, M = sp.SlideshowManager;
+        if (M.ensureSlideTimer) { return; }
+        setInterval(function () {
+            if (S.slideInterval || !S.hasInitialized || S.isBootstrapping || S.itemIds.length < 2) { return; }
+            S.slideInterval = new Idozito(function () {
+                if (!S.isPaused && !S.isVideoPlaying && sp.VisibilityObserver.wasVisible) { M.nextSlide(); }
+            }, sp.CONFIG.shuffleInterval);
+            if (!S.isPaused && !S.isVideoPlaying && !S.hoverHeld && !document.hidden && sp.VisibilityObserver.wasVisible) { S.slideInterval.start(); }
+        }, 500);
+    }
+
+    var proba = 0, ora = setInterval(function () {
+        var sp = window.slideshowPure;
+        if (tv() || ++proba > 300) { clearInterval(ora); return; }
+        if (!sp || !sp.STATE || !sp.SlideshowManager || !sp.SlideCreator) { return; }
+        clearInterval(ora);
+        try { elozetesek(sp); } catch (e) { console.warn('Media Bar előzetesek:', e); }
+        try { lapozas(sp); } catch (e3) { console.warn('Media Bar lapozás:', e3); }
+        try { alapok(sp); } catch (e2) { console.warn('Media Bar alapbeállítások:', e2); }
+    }, 50);
+})();
