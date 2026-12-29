@@ -318,3 +318,21 @@
 .layout-tv .actionSheetMenuItem { padding: 0 1em !important; border-radius: 0.7em !important; }
 .layout-tv .actionSheetMenuItem:focus * { color: inherit !important; }
 .layout-tv .actionSheet { background-color: rgb(var(--darkest)) !important; }
+
+/* ---------------------------------------------------------------
+   Gyorsítás TV-re: ami a képen nem látszik, de a TV-nek munka
+   --------------------------------------------------------------- */
+/* A Jellyfin minden kártyát és sort külön grafikus rétegre tesz a nagyítós animációhoz, amit itt nem használunk */
+.layout-tv .card .cardBox, .layout-tv .card.show-animation .cardBox { will-change: auto !important; transition: none !important; }
+.layout-tv .scrollSlider { will-change: auto !important; }
+/* Kivéve az egyetlen sort, amelyikben épp lépkedsz (az osztályt a tv-sav.js teszi rá) */
+.layout-tv .scrollSlider.tvsav-aktiv { will-change: transform !important; }
+/* A képek beúszás nélkül jelennek meg (nullánál a Jellyfin nem venné észre, hogy kész) */
+.layout-tv .lazy-image-fadein, .layout-tv .lazy-image-fadein-fast { animation-duration: 1ms !important; }
+/* Elmosott hátterek: minden képkockánál újraszámolná */
+.layout-tv .headerRight, .layout-tv .headerTabs, .layout-tv .skinHeader, .layout-tv .appfooter, .layout-tv .card *,
+.layout-tv .listItem, .layout-tv .dialogContainer *, .layout-tv .detailRibbon, .layout-tv .videoOsdBottom * {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* Egy sor változása ne rendezze újra az egész oldalt */
+.layout-tv .homeSectionsContainer .verticalSection { contain: layout style; }

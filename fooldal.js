@@ -19,6 +19,8 @@
     var UJRA_PONT = 7;                // ennyi pont felett ajánlja újranézésre
     var LEGFELJEBB = 20;              // ennyi kártya egy sorban
     var FRISSITES_PERC = 5;           // ennyi idő után kéri le újra az adatokat
+    var TV_FRISSITES_PERC = 30;       // ugyanez TV-n, mert ott drágább (lejátszás után mindig frissít)
+    var TV_ELORE = 2;                 // TV-n ennyi sorral előre épít, a többit csak ha odaérsz
 
     var SZINEK_SZAMA = 6;             // a csempék színei a fooldal.css elején vannak (zsf-szin0 … zsf-szin5)
     var adat = null, adatIdeje = 0, adatKi = '', kero = null;
@@ -36,7 +38,7 @@
     // ---- Adatok: könyvtáranként egy kérés, a sorokat ebből számoljuk ----
     function betolt() {
         var u = ki();
-        if (adat && adatKi === u && Date.now() - adatIdeje < FRISSITES_PERC * 60000) { return Promise.resolve(adat); }
+        if (adat && adatKi === u && Date.now() - adatIdeje < (tv() ? TV_FRISSITES_PERC : FRISSITES_PERC) * 60000) { return Promise.resolve(adat); }
         if (kero && adatKi === u) { return kero; }
         adatKi = u;
         kero = lekeres('Users/' + u + '/Views').then(function (v) {
@@ -186,7 +188,13 @@
         csop.kep = c ? hatterKep(c, 500) : '';
     }
 
+    // Egy adathalmazból elég egyszer kiszámolni, minden sor ugyanezt használja
     function sorok(a) {
+        if (!a.sorok) { a.sorok = sorokSzamol(a); }
+        return a.sorok;
+    }
+
+    function sorokSzamol(a) {
         var ki = [], cimek = a.cimek, volt = {}, mufajok = csoportok(cimek, 'GenreItems');
         var napiMufajok = napiKever(mufajok.filter(function (x) { return x.cimek.length >= LEGALABB; }));
         function sor(kulcs, cim, elemek, tobbi) {
@@ -404,6 +412,48 @@
         return sec;
     }
 
+    function sorBe(doboz, s, nativ) {
+        var sec = sorEpit(doboz, s), tar = sec.querySelector('.itemsContainer');
+        tar.parentContainer = sec;
+        tar.getItemsHtml = s.html ? function (l) { return l.map(s.html).join(''); } : nativ;
+        // Visszatéréskor a Jellyfin újrakéri a sort: ilyenkor a friss adatból számoljuk
+        tar.fetchData = function () {
+            return betolt().then(function (b) {
+                var uj = sorok(b).filter(function (x) { return x.kulcs === s.kulcs; })[0];
+                if (uj) { sec.querySelector('.sectionTitle').textContent = uj.cim; }
+                return uj ? uj.elemek : [];
+            }, function () { return s.elemek; });
+        };
+        setTimeout(function () { if (tar.resume) { tar.resume({ refresh: true }); } }, 0);
+        if (NYITHATO[s.kulcs] && nativ) { nyithatova(sec, s, nativ); }
+    }
+
+    // TV-n a sorok egyesével, lépkedés közben készülnek el. Amíg nincs kész mind, az utánuk
+    // következő sorok (Űr) rejtve maradnak, így nem ugrik el semmi a kurzor alól.
+    function tvSorok(fo, doboz, l, nativ) {
+        var kesz = 0, cel = 0, megy = false;
+        function epitKovetkezo() {
+            megy = false;
+            if (!document.documentElement.contains(doboz)) { document.removeEventListener('focusin', lepett); return; }
+            if (kesz < l.length && kesz < cel) { sorBe(doboz, l[kesz++], nativ); }
+            if (kesz >= l.length) { fo.classList.remove('zsf-epul'); document.removeEventListener('focusin', lepett); return; }
+            indit();
+        }
+        function indit() { if (!megy && kesz < cel) { megy = true; setTimeout(epitKovetkezo, 60); } }
+        function lepett(e) {
+            var sec = e.target.closest && e.target.closest('.zsf-sor');
+            if (!sec || !doboz.contains(sec)) { return; }
+            for (var i = 0; i < kesz; i++) {
+                if (l[i].kulcs === sec.getAttribute('data-sor') || sec.classList.contains('zsf-' + l[i].kulcs)) { cel = Math.max(cel, i + 1 + TV_ELORE); }
+            }
+            indit();
+        }
+        fo.classList.add('zsf-epul');
+        document.addEventListener('focusin', lepett);
+        cel = TV_ELORE;
+        indit();
+    }
+
     function epit(fo) {
         var doboz = document.createElement('div'), u = ki();
         doboz.className = 'zsf-sorok';
@@ -414,22 +464,9 @@
         betolt().then(function (a) {
             if (!doboz.parentNode || ki() !== u) { return; }
             var nativ = nativEpito(fo);
-            sorok(a).forEach(function (s) {
-                if (!s.html && !nativ) { return; }
-                var sec = sorEpit(doboz, s), tar = sec.querySelector('.itemsContainer');
-                tar.parentContainer = sec;
-                tar.getItemsHtml = s.html ? function (l) { return l.map(s.html).join(''); } : nativ;
-                // Visszatéréskor a Jellyfin újrakéri a sort: ilyenkor a friss adatból számoljuk
-                tar.fetchData = function () {
-                    return betolt().then(function (b) {
-                        var uj = sorok(b).filter(function (x) { return x.kulcs === s.kulcs; })[0];
-                        if (uj) { sec.querySelector('.sectionTitle').textContent = uj.cim; }
-                        return uj ? uj.elemek : [];
-                    }, function () { return s.elemek; });
-                };
-                setTimeout(function () { if (tar.resume) { tar.resume({ refresh: true }); } }, 0);
-                if (NYITHATO[s.kulcs] && nativ) { nyithatova(sec, s, nativ); }
-            });
+            var l = sorok(a).filter(function (s) { return s.html || nativ; });
+            if (!tv()) { l.forEach(function (s) { sorBe(doboz, s, nativ); }); return; }
+            tvSorok(fo, doboz, l, nativ);
         }, function (e) {
             console.warn('Főoldal sorai:', e);
             // Egy perc múlva újra próbálja
@@ -439,6 +476,8 @@
 
     setInterval(function () {
         if (!/^#\/home/.test(window.location.hash) || !api() || !ki()) { return; }
+        // TV-n előbb a látható rész legyen kész, a lentebbi sorok csak utána jönnek
+        if (document.getElementById('tvsav-fuggony')) { return; }
         var fo = lathatoFooldal();
         if (!fo) { return; }
         var van = fo.querySelector('.zsf-sorok');

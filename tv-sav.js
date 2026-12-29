@@ -18,6 +18,7 @@
     var CSAK_MEG_NEM_NEZETT = true;
     var ELOZETES = true;              // előzetes lejátszása a háttérben
     var ELOZETES_KESLELTETES_MP = 3;  // ennyi ideig a kép látszik, csak utána indul
+    var ELOZETES_NYUGALOM_MP = 3;     // gombnyomás után ennyi nyugalom kell, hogy induljon
     var ELOZETES_LEGFELJEBB_MP = 60;  // ennyi után továbblép a következő filmre
     var ELOZETES_HANGGAL = true;      // hanggal induljon (a hangszóró gomb állása felülírja)
     var ELOZETES_HANGERO = 50;        // 0-100
@@ -507,9 +508,12 @@
         }
     }
 
+    function kartyanAll() { return !!szulo(document.activeElement, 'card'); }
+
     // Igazat ad, ha épp előzetes megy vagy tölt, ilyenkor nem váltunk filmet
     function elozetesFigyel(most, latszik) {
-        if (!latszik) { elozetesLeall(); return false; }
+        // Ha a sorok között lépkedsz, a TV minden erejét a léptetés kapja
+        if (!latszik || kartyanAll()) { elozetesLeall(); return false; }
         var e = elozetes;
         if (e) {
             if (!e.megy && most - e.kezdet > 40000) { elozetesHiba(e, e.reszlet ? e.reszlet() : 'nem indult el'); return false; }
@@ -517,7 +521,8 @@
             return true;
         }
         var f = lista[index];
-        if (!ELOZETES || !f || f.nincsElozetes || most - utolsoValtas <= ELOZETES_KESLELTETES_MP * 1000) { return false; }
+        if (!ELOZETES || !f || f.nincsElozetes || most - utolsoValtas <= ELOZETES_KESLELTETES_MP * 1000 ||
+            most - utolsoGomb <= ELOZETES_NYUGALOM_MP * 1000) { return false; }
         if (!vanElozetes(f)) {
             f.nincsElozetes = true;
             if (ELOZETES_UZENET) { reszek.uzenet.textContent = 'Előzetes: ehhez a filmhez nincs megadva'; }
@@ -697,9 +702,20 @@
         });
     }
 
+    // A képek elmosott előnézetét TV-n nem érdemes kiszámolni. Ha a Megjelenítésben te állítottad be, úgy marad.
+    var elonezetKi = '';
+    function elonezetFigyel(uid) {
+        if (!uid || elonezetKi === uid) { return; }
+        elonezetKi = uid;
+        try {
+            if (window.localStorage.getItem(uid + '-blurhash') === null) { window.localStorage.setItem(uid + '-blurhash', 'false'); }
+        } catch (e) { /* nélküle is megy */ }
+    }
+
     // ---- Életciklus: másodpercenként egy olcsó ellenőrzés ----
     function figyel() {
         if (!tvNezet() || document.hidden) { elozetesLeall(); return; }
+        elonezetFigyel(felhasznalo());
         hatterFigyel();
         hivatkozoEngedes();
         nevFigyel();
@@ -759,9 +775,21 @@
     window.addEventListener('hashchange', function () { if (tvNezet()) { hatterFigyel(); } });
     document.addEventListener('visibilitychange', function () { if (document.hidden) { elozetesLeall(); } });
     document.addEventListener('viewshow', function () { setTimeout(figyel, 50); });
+    // Csak az a sor kap saját grafikus réteget, amelyikben épp lépkedsz
+    var aktivSor = null;
+    document.addEventListener('focusin', function (e) {
+        if (!tvNezet()) { return; }
+        var sor = szulo(e.target, 'scrollSlider');
+        if (sor === aktivSor) { return; }
+        if (aktivSor) { aktivSor.classList.remove('tvsav-aktiv'); }
+        if (sor) { sor.classList.add('tvsav-aktiv'); }
+        aktivSor = sor;
+    }, true);
     // Ha a sávra lépsz vissza, az oldal teteje látszódjon
     document.addEventListener('focusin', function (e) {
         if (el && el.contains(e.target)) { setTimeout(function () { window.scrollTo(0, 0); }, 0); }
+        // Előbb kerüljön a kijelölés a képernyőre, a lejátszó bezárása ráér utána
+        if (elozetes && kartyanAll()) { setTimeout(function () { if (kartyanAll()) { elozetesLeall(); } }, 120); }
     });
     setInterval(figyel, 1000);
 

@@ -68,6 +68,29 @@
   text-shadow: 0 0 0.15em rgba(0, 0, 0, 0.95), 0 0.05em 0.35em rgba(0, 0, 0, 0.9), 0 0 0.9em rgba(0, 0, 0, 0.7);
 }
 
+/* Lejátszás közben (telefon, PC) a felső sáv üres, de a téma átmenete ott maradna a videó tetején */
+.MuiAppBar-root:empty::before { content: none; display: none; }
+
+/* Telefonos lejátszó: alacsonyabb vezérlősáv, minden gomb egy sorban, kisebb felirat.
+   A gombok érintési magassága 40 képpont marad, csak az ikonok és a térközök kisebbek. */
+.layout-mobile .videoOsdBottom { padding-top: 1.2em; padding-bottom: 0.2em; }
+.layout-mobile .videoOsdBottom .osdTextContainer { font-size: 0.82em; }
+.layout-mobile .videoOsdBottom .buttons { flex-wrap: nowrap; justify-content: space-between; padding: 0; margin-top: -0.35em; font-size: 100%; }
+.layout-mobile .videoOsdBottom .buttons > div[dir="ltr"] { display: flex; }
+.layout-mobile .videoOsdBottom .buttons .osdTimeText:empty { display: none; }
+.layout-mobile .videoOsdBottom .paper-icon-button-light {
+  flex: 0 1 auto; box-sizing: border-box; min-width: 0; width: 44px; height: 40px; margin: 0; padding: 0; justify-content: center;
+}
+.layout-mobile .videoOsdBottom .paper-icon-button-light .material-icons { width: auto; height: auto; font-size: 24px !important; line-height: 1; }
+.layout-mobile .videoOsdBottom .btnUserRating::after { content: none !important; }
+.layout-mobile .videoOsdBottom .mdl-slider-background-flex { height: 0.4em; margin-top: -0.2em; }
+.layout-mobile .osdHeader { height: 5em; font-size: 0.88em; }
+.layout-mobile .osdHeader .MuiTypography-root { font-size: 0.95rem; }
+.layout-mobile .osdHeader .MuiSvgIcon-root { font-size: 1.3rem; }
+/* A Jellyfin felirat-beállítása (Kisebb, Nagyobb…) ehhez képest továbbra is működik */
+.layout-mobile .htmlvideoplayer::-webkit-media-text-track-container { font-size: 105% !important; }
+.layout-mobile .videoSubtitles { font-size: 105%; }
+
 /* Media Bar telefonon: a bővítmény elrejti az előzetest és a hang gombját, itt visszakapcsoljuk.
    A videó felül fut, és lefelé belesimul az elsötétített háttérképbe. */
 #slides-container:focus { outline: none; }

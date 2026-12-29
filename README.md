@@ -14,20 +14,20 @@ A saját Jellyfinem (12.4) kinézete és egy könnyű TV-s sáv.
 **Kinézet → Egyéni CSS-kód** (csak ez az egy sor):
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.6.2/zsombro.css");
+@import url("https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.6.4/zsombro.css");
 ```
 
 **JavaScript Injector** plugin → új script → Script URL:
 
 ```
-https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.6.2/tv-sav.js
+https://cdn.jsdelivr.net/gh/pinyo03/jellyfin-zsombro@v1.6.4/tv-sav.js
 ```
 
 Az „Allow external script URLs” legyen bekapcsolva.
 
 ## Frissítés
 
-1. Módosítás, commit, majd új címke: `git tag v1.6.3 && git push --tags`
+1. Módosítás, commit, majd új címke: `git tag v1.6.5 && git push --tags`
 2. A Jellyfinben mindkét címben átírni a verziót.
 
 Már kiadott címkét ne mozgass: a jsDelivr a régi tartalmat tárolja hozzá.
@@ -37,6 +37,10 @@ Már kiadott címkét ne mozgass: a jsDelivr a régi tartalmat tárolja hozzá.
 A `tv-sav.js` elején: kinézet (`KINEZET`: `classic` teljes képernyős, `kartya` lekerekített sáv), filmek száma, váltási idő, csak a még nem nézett címek, előzetesek (be/ki, késleltetés, leghosszabb idő, hangerő).
 
 Az előzetes a filmhez tárolt helyi videóból vagy a YouTube-ról jön, hanggal indul (ha a TV ezt nem engedi, némítva, és az első gombnyomásra szólal meg). Ha egy előzetes nem indul, a sáv a következőt próbálja; az okát az `ELOZETES_UZENET = true` sorral lehet kiíratni.
+
+## Gyorsítás TV-n
+
+TV-nézetben a kártyák nem kapnak külön grafikus réteget, a képek beúszás és elmosott előnézet nélkül jönnek, a főoldal sorai pedig lépkedés közben épülnek (`TV_ELORE` a `fooldal.js` elején). Az előzetes csak akkor megy, ha a kurzor a sávon vagy a fejlécben áll, és `ELOZETES_NYUGALOM_MP` ideje nem volt gombnyomás.
 
 ## A Media Bar alapbeállításai (gép, telefon)
 

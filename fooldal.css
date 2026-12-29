@@ -103,3 +103,5 @@ html:not(.layout-tv) .zsf-kartya .cardBox .cardScalable { border: 0 !important; 
 .layout-tv .zsf-szam { font-size: 11vw; }
 .layout-tv .zsf-top10 .zsf-szam { font-size: 8.1vw; }
 .layout-tv .zsf-studio { width: 16vw; }
+/* Amíg a sorok épülnek, az utánuk következők még nem látszanak */
+.zsf-epul .zsf-sorok ~ .verticalSection { display: none; }
